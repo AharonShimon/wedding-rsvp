@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>הגלריה של אורית & אהרון | העלאת תמונות וסרטונים</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #FAF7F2;
+      color: #262320;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-he { font-family: 'Frank Ruhl Libre', serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(196, 164, 124, 0.25);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #B8925A 0%, #9A743E 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <header class="max-w-lg mx-auto pt-6 px-4 text-center">
+    <p class="text-xs tracking-[0.22em] uppercase text-[#9A743E] font-semibold mb-1">LIVE WEDDING GALLERY</p>
+    <h1 class="font-serif-he text-3xl sm:text-4xl font-bold text-[#262320]">
+      אורית <span class="text-[#B8925A] font-normal">&</span> אהרון
+    </h1>
+    <p class="text-sm text-[#6E655D] mt-1.5">צילמתם רגעים יפים? בחרו תיקייה והעלו ישירות לאלבום החתונה שלנו</p>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 mt-5 space-y-5">
+
+    <section class="glass-card rounded-3xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-[#262320]">1. לאיזה רגע באירוע להעלות?</h2>
+      </div>
+      <div id="foldersGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <section class="glass-card rounded-3xl p-5 shadow-md space-y-4">
+      <h2 class="text-sm font-bold text-[#262320]">2. העלאת תמונות וסרטונים</h2>
+
+      <div>
+        <label class="block text-xs font-medium text-[#5C534A] mb-1">השם שלכם (אופציונלי — יופיע על הקובץ)</label>
+        <input type="text" id="uploaderName" placeholder="לדוגמה: דני ומיכל" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#DFD5C7] text-sm focus:outline-none focus:border-[#B8925A]" />
+      </div>
+
+      <label for="mediaInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#C4A47C] bg-[#FAF7F2] hover:bg-[#F3ECE1] transition p-6 text-center">
+        <div class="text-3xl mb-2">📸 🎥</div>
+        <p class="text-sm font-bold text-[#262320]">לחצו לבחירת תמונות / סרטונים או לצילום</p>
+        <p class="text-xs text-[#7A7067] mt-1">ניתן לבחור כמה תמונות וסרטונים יחד (עד 25MB לקובץ)</p>
+        <input type="file" id="mediaInput" accept="image/*,video/*" multiple class="hidden" />
+      </label>
+
+      <div id="selectedFilesBox" class="hidden space-y-2">
+        <div class="flex items-center justify-between text-xs text-[#5C534A]">
+          <span id="selectedCountText" class="font-semibold"></span>
+          <button type="button" id="clearFilesBtn" class="text-rose-600 underline">נקה בחירה</button>
+        </div>
+        <ul id="filesList" class="text-xs text-[#6E655D] max-h-28 overflow-y-auto space-y-1 bg-white p-2.5 rounded-xl border border-[#EFE7DC]"></ul>
+      </div>
+
+      <div id="progressWrapper" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-[#8C6835]">
+          <span id="progressLabel">מעלה קבצים...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-[#EFE7DC] rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full gold-gradient transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button type="button" id="uploadBtn" disabled class="w-full py-3.5 rounded-2xl gold-gradient text-white font-bold text-sm shadow-md disabled:opacity-40 transition active:scale-[0.99]">
+        העלאה לתיקייה: חופה
+      </button>
+
+      <div id="uploadSuccessMsg" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center font-medium"></div>
+    </section>
+
+    <section class="text-center pt-2 space-y-3">
+      <button type="button" id="toggleQrBtn" class="text-xs font-semibold text-[#9A743E] underline underline-offset-4">
+        הצגת ברקוד (QR) להדפסה על השולחנות
+      </button>
+
+      <div id="qrBox" class="hidden glass-card rounded-3xl p-6 max-w-xs mx-auto text-center space-y-3 shadow-sm">
+        <p class="font-serif-he text-xl font-bold text-[#262320]">צלמו, סרקו ושתפו איתנו!</p>
+        <p class="text-xs text-[#6E655D]">סרקו והעלו תמונות וסרטונים מהאירוע</p>
+        <canvas id="qrCanvas" class="mx-auto rounded-xl border border-[#EFE7DC] p-2 bg-white"></canvas>
+        <button type="button" id="downloadQrBtn" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-xs font-semibold">
+          הורד תמונת ברקוד (PNG)
+        </button>
+      </div>
+
+      <div>
+        <a href="./index.html" class="text-xs text-[#7A7067] hover:text-[#262320]">← חזרה לדף ההזמנה ואישור ההגעה</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkmHCxWf-b3LOgqy_uoPWoIGUm1kUxpXyPIvmr_7rT8iMW0wpJKS2qGJkH9CZC7YoRWg/exec";
+    const GALLERY_LIVE_URL = "https://aharonshimon.github.io/wedding-rsvp/gallery.html";
+
+    const STAGES = [
+      { id: "חופה", label: "חופה", icon: "\uD83D\uDC8D", timeHint: "20:30" },
+      { id: "סלואו", label: "סלואו", icon: "\uD83D\uDC83", timeHint: "21:30" },
+      { id: "כניסה קאבה", label: "כניסה קאבה", icon: "\uD83E\uDD41", timeHint: "22:15" },
+      { id: "ריקוד אמהרית מסורתי", label: "ריקוד אמהרית מסורתי", icon: "\uD83C\uDFB6", timeHint: "23:00" },
+      { id: "אפטר פארטי", label: "אפטר פארטי", icon: "\uD83C\uDF89", timeHint: "23:45+" }
+    ];
+
+    function detectCurrentStage() {
+      const now = new Date();
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      if (minutes >= 23 * 60 + 30 || minutes < 4 * 60) return "אפטר פארטי";
+      if (minutes >= 22 * 60 + 45) return "ריקוד אמהרית מסורתי";
+      if (minutes >= 22 * 60) return "כניסה קאבה";
+      if (minutes >= 21 * 60 + 15) return "סלואו";
+      return "חופה";
+    }
+
+    let selectedFolder = detectCurrentStage();
+    let queuedFiles = [];
+
+    const foldersGrid = document.getElementById("foldersGrid");
+    const uploadBtn = document.getElementById("uploadBtn");
+
+    function renderFolders() {
+      foldersGrid.innerHTML = STAGES.map((s, idx) => {
+        const isSelected = s.id === selectedFolder;
+        const spanFull = idx === STAGES.length - 1 ? "col-span-2" : "";
+        return `
+          <button type="button" data-folder="${s.id}" class="folder-btn ${spanFull} p-3.5 rounded-2xl border-2 text-right flex items-center justify-between transition ${
+            isSelected
+              ? "border-[#B8925A] bg-[#F6EFE4] shadow-sm"
+              : "border-[#E6DCD0] bg-white hover:border-[#C4A47C]"
+          }">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${s.icon}</span>
+              <div>
+                <p class="text-xs font-bold text-[#262320]">${s.label}</p>
+                <p class="text-[10px] text-[#8C7F73]">סביבות ${s.timeHint}</p>
+              </div>
+            </div>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${
+              isSelected ? "border-[#B8925A] bg-[#B8925A]" : "border-stone-300"
+            }">
+              ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ""}
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".folder-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedFolder = btn.dataset.folder;
+          renderFolders();
+          updateUploadButtonText();
+        });
+      });
+    }
+
+    function updateUploadButtonText() {
+      if (queuedFiles.length > 0) {
+        uploadBtn.textContent = `העלה ${queuedFiles.length} קבצים לתיקייה: ${selectedFolder}`;
+      } else {
+        uploadBtn.textContent = `העלאה לתיקייה: ${selectedFolder}`;
+      }
+    }
+
+    const savedName = localStorage.getItem("wedding_uploader_name");
+    if (savedName) document.getElementById("uploaderName").value = savedName;
+
+    const mediaInput = document.getElementById("mediaInput");
+    mediaInput.addEventListener("change", () => {
+      const files = Array.from(mediaInput.files || []);
+      const valid = [];
+      const skipped = [];
+
+      files.forEach(f => {
+        if (f.size > 25 * 1024 * 1024) {
+          skipped.push(f.name);
+        } else {
+          valid.push(f);
+        }
+      });
+
+      if (skipped.length > 0) {
+        alert(`הקבצים הבאים גדולים מ-25MB ולא נבחרו:\n${skipped.join("\n")}`);
+      }
+
+      queuedFiles = valid;
+      renderSelectedFiles();
+    });
+
+    function renderSelectedFiles() {
+      const box = document.getElementById("selectedFilesBox");
+      const list = document.getElementById("filesList");
+      if (queuedFiles.length === 0) {
+        box.classList.add("hidden");
+        uploadBtn.disabled = true;
+        updateUploadButtonText();
+        return;
+      }
+
+      box.classList.remove("hidden");
+      document.getElementById("selectedCountText").textContent = `נבחרו ${queuedFiles.length} קבצים להעלאה:`;
+      list.innerHTML = queuedFiles.map(f => {
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        return `<li class="truncate">• ${f.name} (${mb} MB)</li>`;
+      }).join("");
+
+      uploadBtn.disabled = false;
+      updateUploadButtonText();
+    }
+
+    document.getElementById("clearFilesBtn").addEventListener("click", () => {
+      queuedFiles = [];
+      mediaInput.value = "";
+      renderSelectedFiles();
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          resolve(result.split(",")[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      if (queuedFiles.length === 0) return;
+
+      const uploader = document.getElementById("uploaderName").value.trim() || "אורח";
+      localStorage.setItem("wedding_uploader_name", uploader);
+
+      uploadBtn.disabled = true;
+      const progressWrapper = document.getElementById("progressWrapper");
+      const progressBar = document.getElementById("progressBar");
+      const progressLabel = document.getElementById("progressLabel");
+      const progressPercent = document.getElementById("progressPercent");
+      const successMsg = document.getElementById("uploadSuccessMsg");
+
+      progressWrapper.classList.remove("hidden");
+      successMsg.classList.add("hidden");
+
+      let uploadedCount = 0;
+      const total = queuedFiles.length;
+
+      for (let i = 0; i < total; i++) {
+        const file = queuedFiles[i];
+        progressLabel.textContent = `מעלה קובץ ${i + 1} מתוך ${total} לתיקיית "${selectedFolder}"...`;
+        const pct = Math.round((i / total) * 100);
+        progressBar.style.width = `${pct}%`;
+        progressPercent.textContent = `${pct}%`;
+
+        try {
+          const base64Data = await fileToBase64(file);
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "uploadMedia",
+              folder: selectedFolder,
+              uploader: uploader,
+              fileName: file.name,
+              mimeType: file.type,
+              base64Data: base64Data
+            })
+          });
+          const data = await res.json();
+          if (data.ok) uploadedCount++;
+        } catch (err) {
+          console.error("Upload failed for", file.name, err);
+        }
+      }
+
+      progressBar.style.width = "100%";
+      progressPercent.textContent = "100%";
+      progressLabel.textContent = "ההעלאה הושלמה!";
+
+      queuedFiles = [];
+      mediaInput.value = "";
+      renderSelectedFiles();
+
+      successMsg.textContent = `תודה ${uploader}! הועלו בהצלחה ${uploadedCount} קבצים לתיקיית "${selectedFolder}" \uD83C\uDF89`;
+      successMsg.classList.remove("hidden");
+    });
+
+    const qrBox = document.getElementById("qrBox");
+    const qrCanvas = document.getElementById("qrCanvas");
+    document.getElementById("toggleQrBtn").addEventListener("click", () => {
+      qrBox.classList.toggle("hidden");
+      if (!qrBox.classList.contains("hidden") && typeof QRCode !== "undefined") {
+        QRCode.toCanvas(qrCanvas, GALLERY_LIVE_URL, { width: 220, margin: 1 });
+      }
+    });
+
+    document.getElementById("downloadQrBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "wedding-gallery-qr.png";
+      link.href = qrCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    renderFolders();
+    updateUploadButtonText();
+  </script>
+</body>
+</html>
