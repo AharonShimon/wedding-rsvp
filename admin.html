@@ -86,7 +86,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-stone-600 mb-1">נוסח ההודעה (השתמש ב-<code>{name}</code> ו-<code>{link}</code>)</label>
-          <<textarea id="waTemplateInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-amber-600">היי {name}! 💍 אורית ואהרון מתחתנים ב-17.03.2027 באולם נסיה ונשמח מאוד לראותכם! לצפייה בהזמנה ואישור הגעה בקליק: {link}</textarea>
+          <textarea id="waTemplateInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-amber-600"></textarea>
         </div>
       </div>
     </section>
@@ -170,12 +170,18 @@
     // זיהוי אוטומטי של כתובת ההזמנה
     const isLocalFile = window.location.protocol === "file:";
     const detectedUrl = isLocalFile
-      ? "https://YOUR_USERNAME.github.io/wedding-rsvp/"
+      ? "https://aharonshimon.github.io/wedding-rsvp/"
       : window.location.href.split("?")[0].replace(/admin\.html$/i, "");
 
     const baseUrlInput = document.getElementById("baseUrlInput");
     const savedUrl = localStorage.getItem("wedding_base_url") || "";
-    baseUrlInput.value = savedUrl && !savedUrl.startsWith("file:") ? savedUrl : detectedUrl;
+    baseUrlInput.value = (savedUrl && !savedUrl.startsWith("file:") && !savedUrl.includes("YOUR_USERNAME"))
+      ? savedUrl
+      : detectedUrl;
+    localStorage.setItem("wedding_base_url", baseUrlInput.value);
+
+    document.getElementById("waTemplateInput").value =
+      "היי {name}! \uD83D\uDC8D אורית ואהרון מתחתנים ב-17.03.2027 באולם נסיה ונשמח מאוד לראותכם! לצפייה בהזמנה ואישור הגעה בקליק: {link}";
 
     function normalizePhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
