@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ניהול מוזמנים | אורית & אהרון</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Heebo', sans-serif; background-color: #F5F3EF; color: #1F2937; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- מסך נעילת קוד גישה -->
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-[#1F1C18] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-4 text-xl">🔒</div>
+      <h1 class="text-xl font-bold text-gray-900">כניסת מנהלים בלבד</h1>
+      <p class="text-xs text-gray-500 mt-1">מחובר ישירות לגיליון מוזמנים אהרון</p>
+      <form id="pinForm" class="mt-5 space-y-3">
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="קוד גישה (ברירת מחדל: 1703)" class="w-full px-4 py-3 rounded-2xl border border-gray-300 text-center text-lg tracking-widest focus:outline-none focus:border-amber-600" />
+        <p id="pinError" class="hidden text-xs text-red-600 font-medium">קוד שגוי, נסה שוב</p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm transition">
+          כניסה למערכת
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- לוח הבקרה הראשי -->
+  <div id="dashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- כותרת וכפתורי פעולה -->
+    <header class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-2xl font-bold text-stone-900">ניהול מוזמנים — אורית & אהרון</h1>
+          <span id="syncBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800">בודק חיבור...</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-1">17.03.2027 • אולם נסיה • מסונכרן מול טבלת ה-Google Sheets שלכם</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">
+          🔄 רענן מהגיליון
+        </button>
+        <button id="exportExcelBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+          📊 הורד אקסל מעודכן (כן/לא)
+        </button>
+      </div>
+    </header>
+
+    <!-- מדדי סיכום -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+        <p class="text-xs text-stone-500">סה"כ מוזמנים עם טלפון</p>
+        <p id="statTotal" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+      </div>
+      <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm">
+        <p class="text-xs text-emerald-800 font-medium">אישרו הגעה (כן)</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <p id="statYesGuests" class="text-2xl font-bold text-emerald-700">0</p>
+          <span id="statYesRows" class="text-xs text-emerald-600">(0 הזמנות)</span>
+        </div>
+      </div>
+      <div class="bg-rose-50/70 rounded-2xl p-4 border border-rose-200 shadow-sm">
+        <p class="text-xs text-rose-800 font-medium">לא מגיעים (לא)</p>
+        <p id="statNo" class="text-2xl font-bold text-rose-700 mt-1">0</p>
+      </div>
+      <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm">
+        <p class="text-xs text-amber-800 font-medium">ממתינים לתשובה</p>
+        <p id="statPending" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- הגדרות קישור ונוסח הודעת ווצאפ -->
+    <section class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-stone-800">הגדרות קישור והודעת WhatsApp</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">כתובת האתר להזמנת האורחים (`index.html`)</label>
+          <input type="url" id="baseUrlInput" dir="ltr" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs text-left focus:outline-none focus:border-amber-600" />
+          <p class="text-[11px] text-stone-400 mt-1">מתמלא אוטומטית ב-GitHub Pages. לכל אורח מצורף מזהה אישי.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">נוסח ההודעה (השתמש ב-<code>{name}</code> ו-<code>{link}</code>)</label>
+          <<textarea id="waTemplateInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-amber-600">היי {name}! 💍 אורית ואהרון מתחתנים ב-17.03.2027 באולם נסיה ונשמח מאוד לראותכם! לצפייה בהזמנה ואישור הגעה בקליק: {link}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- הוספת אורח וסינון טבלה -->
+    <section class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <form id="addGuestForm" class="flex flex-wrap items-center gap-2">
+          <input type="text" id="newGuestName" placeholder="שם מלא" required class="px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+          <input type="tel" id="newGuestPhone" placeholder="טלפון (050...)" required class="px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+          <input type="text" id="newGuestGroup" placeholder="קבוצה (חברים / משפחה)" class="px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+            + הוסף לגיליון
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="searchInput" placeholder="חיפוש לפי שם או טלפון..." class="px-3 py-2 rounded-xl border border-stone-300 text-xs w-48" />
+          <select id="statusFilter" class="px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white">
+            <option value="ALL">כל המוזמנים</option>
+            <option value="כן">אישרו (כן)</option>
+            <option value="לא">לא מגיעים (לא)</option>
+            <option value="ממתין">ממתינים לתשובה</option>
+            <option value="UNSENT">טרם נשלח ווצאפ</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- טבלת מוזמנים -->
+      <div class="overflow-x-auto rounded-2xl border border-stone-200">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-stone-100 text-stone-600 font-semibold border-b border-stone-200">
+            <tr>
+              <th class="py-3 px-4">שם מלא</th>
+              <th class="py-3 px-3">טלפון</th>
+              <th class="py-3 px-3">קבוצה</th>
+              <th class="py-3 px-3">אישור הגעה</th>
+              <th class="py-3 px-3">מגיעים</th>
+              <th class="py-3 px-3">תזונה / ברכה</th>
+              <th class="py-3 px-4 text-center">פעולות ווצאפ</th>
+            </tr>
+          </thead>
+          <tbody id="guestsTableBody" class="divide-y divide-stone-100">
+            <tr><td colspan="7" class="py-8 text-center text-stone-400">טוען נתונים מ-Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "1703";
+
+    // =========================================================================
+    // הדבק כאן את כתובת ה-Web App URL מ-Google Apps Script (זהה ל-index.html)
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkmHCxWf-b3LOgqy_uoPWoIGUm1kUxpXyPIvmr_7rT8iMW0wpJKS2qGJkH9CZC7YoRWg/exec";
+
+    const isSheetConnected = SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
+    let allGuests = [];
+
+    // מסך נעילת קוד גישה
+    const pinScreen = document.getElementById("pinScreen");
+    const dashboard = document.getElementById("dashboard");
+    if (sessionStorage.getItem("wedding_admin_unlocked") === "true") {
+      pinScreen.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+    }
+
+    document.getElementById("pinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("pinInput").value === ADMIN_PIN) {
+        sessionStorage.setItem("wedding_admin_unlocked", "true");
+        pinScreen.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    });
+
+    // זיהוי אוטומטי של כתובת ההזמנה
+    const isLocalFile = window.location.protocol === "file:";
+    const detectedUrl = isLocalFile
+      ? "https://YOUR_USERNAME.github.io/wedding-rsvp/"
+      : window.location.href.split("?")[0].replace(/admin\.html$/i, "");
+
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const savedUrl = localStorage.getItem("wedding_base_url") || "";
+    baseUrlInput.value = savedUrl && !savedUrl.startsWith("file:") ? savedUrl : detectedUrl;
+
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("972")) return digits;
+      if (digits.startsWith("0")) return "972" + digits.slice(1);
+      if (digits.length === 9 && digits.startsWith("5")) return "972" + digits;
+      return digits;
+    }
+
+    function formatDisplayPhone(norm) {
+      if (norm.startsWith("972") && norm.length === 12) {
+        return "0" + norm.slice(3, 5) + "-" + norm.slice(5);
+      }
+      return norm;
+    }
+
+    async function fetchGuestsFromSheet() {
+      const badge = document.getElementById("syncBadge");
+      if (!isSheetConnected) {
+        badge.textContent = "🟡 הדבק כתובת SCRIPT_URL בקוד לחיבור הגיליון";
+        return;
+      }
+
+      badge.textContent = "⏳ טוען מגיליון...";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=all`);
+        const data = await res.json();
+        if (data.ok) {
+          allGuests = data.guests || [];
+          badge.textContent = "🟢 מחובר ל-Google Sheets";
+          badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
+          renderDashboard();
+        }
+      } catch (err) {
+        console.error(err);
+        badge.textContent = "🔴 שגיאת חיבור לגיליון";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-rose-100 text-rose-800";
+      }
+    }
+
+    async function postToSheet(payload) {
+      if (!isSheetConnected) return;
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function renderDashboard() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+
+      let yesRows = 0, yesGuestsCount = 0, noCount = 0, pendingCount = 0;
+
+      allGuests.forEach((g) => {
+        if (g.status === "כן") {
+          yesRows++;
+          yesGuestsCount += Number(g.guestsCount) || 1;
+        } else if (g.status === "לא") {
+          noCount++;
+        } else {
+          pendingCount++;
+        }
+      });
+
+      document.getElementById("statTotal").textContent = allGuests.length;
+      document.getElementById("statYesGuests").textContent = yesGuestsCount;
+      document.getElementById("statYesRows").textContent = `(${yesRows} הזמנות)`;
+      document.getElementById("statNo").textContent = noCount;
+      document.getElementById("statPending").textContent = pendingCount;
+
+      const filtered = allGuests.filter((g) => {
+        const status = g.status || "ממתין";
+        if (filter === "UNSENT" && g.whatsappSent) return false;
+        if (filter !== "ALL" && filter !== "UNSENT" && status !== filter) return false;
+        if (search) {
+          const matchName = (g.name || "").toLowerCase().includes(search);
+          const matchPhone = (g.phone || "").includes(search) || formatDisplayPhone(g.phone || "").includes(search);
+          return matchName || matchPhone;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("guestsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-400">לא נמצאו מוזמנים תואמים בגיליון.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((g) => {
+        const status = g.status || "ממתין";
+        let badgeClass = "bg-amber-100 text-amber-800";
+        if (status === "כן") badgeClass = "bg-emerald-100 text-emerald-800 font-bold";
+        if (status === "לא") badgeClass = "bg-rose-100 text-rose-800 font-bold";
+
+        const cleanBase = baseUrlInput.value.trim().replace(/index\.html$/i, "");
+        const inviteLink = `${cleanBase}?id=${encodeURIComponent(g.id)}`;   
+        const msgTemplate = document.getElementById("waTemplateInput").value;
+        const personalizedMsg = msgTemplate.replace("{name}", g.name).replace("{link}", inviteLink);
+        const waUrl = `https://wa.me/${g.id}?text=${encodeURIComponent(personalizedMsg)}`;
+
+        return `
+          <tr class="hover:bg-stone-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-stone-900">${g.name}</td>
+            <td class="py-3 px-3 text-stone-600" dir="ltr">${formatDisplayPhone(g.id)}</td>
+            <td class="py-3 px-3 text-stone-500">${g.group || "-"}</td>
+            <td class="py-3 px-3">
+              <select data-id="${g.id}" class="status-select px-2.5 py-1 rounded-lg text-xs border border-transparent cursor-pointer ${badgeClass}">
+                <option value="ממתין" ${status === "ממתין" ? "selected" : ""}>ממתין</option>
+                <option value="כן" ${status === "כן" ? "selected" : ""}>כן</option>
+                <option value="לא" ${status === "לא" ? "selected" : ""}>לא</option>
+              </select>
+            </td>
+            <td class="py-3 px-3 font-bold text-stone-800">${status === "כן" ? (g.guestsCount || 1) : 0}</td>
+            <td class="py-3 px-3 text-stone-500 max-w-[200px] truncate" title="${g.blessing || ""}">
+              ${g.dietary && g.dietary !== "-" && g.dietary !== "רגיל" ? `<span class="text-amber-700 font-medium">[${g.dietary}]</span> ` : ""}
+              ${g.blessing || "-"}
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-center gap-2">
+                <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  g.whatsappSent ? "bg-stone-200 text-stone-700 hover:bg-stone-300" : "bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm"
+                }">
+                  ${g.whatsappSent ? "✓ נשלח שוב" : "שלח בווצאפ"}
+                </a>
+                <button data-del-id="${g.id}" class="del-btn text-stone-400 hover:text-rose-600 px-1.5 py-1" title="מחק מהגיליון">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".wa-send-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.waId;
+          const guest = allGuests.find((x) => x.id === id);
+          if (guest) guest.whatsappSent = true;
+          renderDashboard();
+          postToSheet({ id, whatsappSent: true });
+        });
+      });
+
+      document.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const id = e.target.dataset.id;
+          const newStatus = e.target.value;
+          const guest = allGuests.find((x) => x.id === id);
+          const count = newStatus === "כן" ? (guest?.guestsCount || 1) : 0;
+          if (guest) {
+            guest.status = newStatus;
+            guest.guestsCount = count;
+          }
+          renderDashboard();
+          postToSheet({
+            id,
+            status: newStatus,
+            guestsCount: count,
+            updatedAt: new Date().toLocaleString("he-IL")
+          });
+        });
+      });
+
+      document.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("למחוק איש קשר זה מהגיליון?")) return;
+          const id = btn.dataset.delId;
+          allGuests = allGuests.filter((x) => x.id !== id);
+          renderDashboard();
+          await postToSheet({ action: "delete", id });
+        });
+      });
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchGuestsFromSheet);
+    document.getElementById("searchInput").addEventListener("input", renderDashboard);
+    document.getElementById("statusFilter").addEventListener("change", renderDashboard);
+
+    document.getElementById("addGuestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newGuestName").value.trim();
+      const phone = normalizePhone(document.getElementById("newGuestPhone").value);
+      const group = document.getElementById("newGuestGroup").value.trim() || "כללי";
+      if (!name || phone.length < 11) {
+        alert("נא להזין שם ומספר טלפון תקין");
+        return;
+      }
+
+      const newGuest = {
+        id: phone,
+        name,
+        phone,
+        group,
+        status: "ממתין",
+        guestsCount: 0,
+        whatsappSent: false
+      };
+      allGuests.push(newGuest);
+      renderDashboard();
+      e.target.reset();
+      await postToSheet(newGuest);
+    });
+
+    document.getElementById("exportExcelBtn").addEventListener("click", () => {
+      const exportRows = allGuests.map((g) => ({
+        "שם מלא": g.name,
+        "טלפון": formatDisplayPhone(g.id),
+        "קבוצה": g.group || "כללי",
+        "אישור הגעה": g.status || "ממתין",
+        "כמות מגיעים": g.status === "כן" ? (g.guestsCount || 1) : 0,
+        "העדפת תזונה": g.dietary || "-",
+        "נשלחה הודעת ווצאפ": g.whatsappSent ? "כן" : "לא",
+        "ברכה / הערות": g.blessing || "",
+        "עדכון אחרון": g.updatedAt || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "אישורי הגעה");
+      XLSX.writeFile(wb, "wedding_rsvp_updated.xlsx");
+    });
+
+    fetchGuestsFromSheet();
+  </script>
+</body>
+</html>
