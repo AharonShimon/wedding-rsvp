@@ -53,12 +53,30 @@
         <input type="text" id="uploaderName" placeholder="לדוגמה: דני ומיכל" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#DFD5C7] text-sm focus:outline-none focus:border-[#B8925A]" />
       </div>
 
-      <label for="mediaInput" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#C4A47C] bg-[#FAF7F2] hover:bg-[#F3ECE1] transition p-6 text-center">
-        <div class="text-3xl mb-2">📸 🎥</div>
-        <p class="text-sm font-bold text-[#262320]">לחצו לבחירת תמונות / סרטונים או לצילום</p>
-        <p class="text-xs text-[#7A7067] mt-1">ניתן לבחור כמה תמונות וסרטונים יחד (עד 25MB לקובץ)</p>
-        <input type="file" id="mediaInput" accept="image/*,video/*" multiple class="hidden" />
-      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <!-- בחירה מהגלריה -->
+        <label for="galleryInput" class="cursor-pointer rounded-2xl border-2 border-dashed border-[#C4A47C] bg-[#FAF7F2] hover:bg-[#F3ECE1] active:scale-[0.98] transition p-4 text-center flex flex-col items-center justify-center">
+          <span class="text-3xl mb-1.5">🖼️</span>
+          <span class="text-sm font-bold text-[#262320]">בחירה מהגלריה</span>
+          <span class="text-[11px] text-[#7A7067] mt-0.5">תמונות וסרטונים</span>
+          <input type="file" id="galleryInput" accept="image/*,video/*" multiple class="hidden" />
+        </label>
+
+        <!-- צילום ישיר מהמצלמה -->
+        <label for="cameraInput" class="cursor-pointer rounded-2xl border-2 border-[#B8925A] bg-[#F6EFE4] hover:bg-[#EFE4D2] active:scale-[0.98] transition p-4 text-center flex flex-col items-center justify-center shadow-sm">
+          <span class="text-3xl mb-1.5">📸</span>
+          <span class="text-sm font-bold text-[#262320]">צילום מהמצלמה</span>
+          <span class="text-[11px] text-[#7A7067] mt-0.5">צילום תמונה ישיר</span>
+          <input type="file" id="cameraInput" accept="image/*,video/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+
+      <div class="text-center">
+        <label for="videoCameraInput" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C6835] hover:text-[#262320] cursor-pointer underline underline-offset-4">
+          <span>🎥 או צילום וידאו ישיר מהמצלמה</span>
+          <input type="file" id="videoCameraInput" accept="video/*" capture="environment" class="hidden" />
+        </label>
+      </div>
 
       <div id="selectedFilesBox" class="hidden space-y-2">
         <div class="flex items-center justify-between text-xs text-[#5C534A]">
@@ -179,9 +197,12 @@
     const savedName = localStorage.getItem("wedding_uploader_name");
     if (savedName) document.getElementById("uploaderName").value = savedName;
 
-    const mediaInput = document.getElementById("mediaInput");
-    mediaInput.addEventListener("change", () => {
-      const files = Array.from(mediaInput.files || []);
+   const galleryInput = document.getElementById("galleryInput");
+    const cameraInput = document.getElementById("cameraInput");
+    const videoCameraInput = document.getElementById("videoCameraInput");
+
+    function handleFilesSelected(inputEl) {
+      const files = Array.from(inputEl.files || []);
       const valid = [];
       const skipped = [];
 
@@ -197,9 +218,14 @@
         alert(`הקבצים הבאים גדולים מ-25MB ולא נבחרו:\n${skipped.join("\n")}`);
       }
 
-      queuedFiles = valid;
+      queuedFiles = [...queuedFiles, ...valid];
+      inputEl.value = "";
       renderSelectedFiles();
-    });
+    }
+
+    galleryInput.addEventListener("change", () => handleFilesSelected(galleryInput));
+    cameraInput.addEventListener("change", () => handleFilesSelected(cameraInput));
+    videoCameraInput.addEventListener("change", () => handleFilesSelected(videoCameraInput));
 
     function renderSelectedFiles() {
       const box = document.getElementById("selectedFilesBox");
@@ -213,10 +239,23 @@
 
       box.classList.remove("hidden");
       document.getElementById("selectedCountText").textContent = `נבחרו ${queuedFiles.length} קבצים להעלאה:`;
-      list.innerHTML = queuedFiles.map(f => {
+      list.innerHTML = queuedFiles.map((f, idx) => {
         const mb = (f.size / (1024 * 1024)).toFixed(1);
-        return `<li class="truncate">• ${f.name} (${mb} MB)</li>`;
+        return `
+          <li class="flex items-center justify-between gap-2">
+            <span class="truncate">• ${f.name} (${mb} MB)</span>
+            <button type="button" data-remove-idx="${idx}" class="remove-file-btn text-rose-500 font-bold px-1">✕</button>
+          </li>
+        `;
       }).join("");
+
+      document.querySelectorAll(".remove-file-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.removeIdx);
+          queuedFiles.splice(idx, 1);
+          renderSelectedFiles();
+        });
+      });
 
       uploadBtn.disabled = false;
       updateUploadButtonText();
@@ -224,7 +263,9 @@
 
     document.getElementById("clearFilesBtn").addEventListener("click", () => {
       queuedFiles = [];
-      mediaInput.value = "";
+      galleryInput.value = "";
+      cameraInput.value = "";
+      videoCameraInput.value = "";
       renderSelectedFiles();
     });
 
