@@ -55,7 +55,7 @@
     <!-- מדדי סיכום -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
-        <p class="text-xs text-stone-500">סה"כ מוזמנים עם טלפון</p>
+        <p class="text-xs text-stone-500">סה"כ מוזמנים ברשימה</p>
         <p id="statTotal" class="text-2xl font-bold text-stone-900 mt-1">0</p>
       </div>
       <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm">
@@ -80,7 +80,7 @@
       <h2 class="text-base font-bold text-stone-800">הגדרות קישור והודעת WhatsApp</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">כתובת האתר להזמנת האורחים (`index.html`)</label>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">כתובת האתר להזמנת האורחים (<code>index.html</code>)</label>
           <input type="url" id="baseUrlInput" dir="ltr" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs text-left focus:outline-none focus:border-amber-600" />
           <p class="text-[11px] text-stone-400 mt-1">מתמלא אוטומטית ב-GitHub Pages. לכל אורח מצורף מזהה אישי.</p>
         </div>
@@ -139,10 +139,6 @@
 
   <script>
     const ADMIN_PIN = "1703";
-
-    // =========================================================================
-    // הדבק כאן את כתובת ה-Web App URL מ-Google Apps Script (זהה ל-index.html)
-    // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLBVoRQpMdXnYSbm6R8jorq8ZPHWTlZ5ny3H4TjPBtA6cKrHmaUB1D6GpCl4tUVIcZkQ/exec";
 
     const isSheetConnected = SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
@@ -193,6 +189,7 @@
     }
 
     function formatDisplayPhone(norm) {
+      if (!norm) return "ללא טלפון";
       if (norm.startsWith("972") && norm.length === 12) {
         return "0" + norm.slice(3, 5) + "-" + norm.slice(5);
       }
@@ -215,6 +212,8 @@
           badge.textContent = "🟢 מחובר ל-Google Sheets";
           badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
           renderDashboard();
+        } else {
+          throw new Error(data.error || "שגיאה בטעינת הרשימה");
         }
       } catch (err) {
         console.error(err);
@@ -225,10 +224,34 @@
 
     async function postToSheet(payload) {
       if (!isSheetConnected) return;
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      const badge = document.getElementById("syncBadge");
+      badge.textContent = "⏳ שומר שינוי...";
+      badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("השרת החזיר תשובה לא תקינה (ודא ש-Who has access מוגדר על Anyone)");
+        }
+        if (!data.ok) {
+          throw new Error(data.error || "העדכון בגיליון נכשל");
+        }
+        badge.textContent = "🟢 נשמר בגיליון";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
+      } catch (err) {
+        console.error("Save error:", err);
+        badge.textContent = "🔴 שגיאה בשמירה";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-rose-100 text-rose-800";
+        alert("שגיאה בעדכון הגיליון: " + err.message);
+      }
     }
 
     function renderDashboard() {
@@ -278,16 +301,17 @@
         if (status === "כן") badgeClass = "bg-emerald-100 text-emerald-800 font-bold";
         if (status === "לא") badgeClass = "bg-rose-100 text-rose-800 font-bold";
 
+        const hasPhone = Boolean(g.phone);
         const cleanBase = baseUrlInput.value.trim().replace(/index\.html$/i, "");
-        const inviteLink = `${cleanBase}?id=${encodeURIComponent(g.id)}`;   
+        const inviteLink = `${cleanBase}?id=${encodeURIComponent(g.phone || g.id)}`;
         const msgTemplate = document.getElementById("waTemplateInput").value;
         const personalizedMsg = msgTemplate.replace("{name}", g.name).replace("{link}", inviteLink);
-        const waUrl = `https://wa.me/${g.id}?text=${encodeURIComponent(personalizedMsg)}`;
+        const waUrl = hasPhone ? `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}` : "#";
 
         return `
           <tr class="hover:bg-stone-50/80 transition">
             <td class="py-3 px-4 font-semibold text-stone-900">${g.name}</td>
-            <td class="py-3 px-3 text-stone-600" dir="ltr">${formatDisplayPhone(g.id)}</td>
+            <td class="py-3 px-3 text-stone-600" dir="ltr">${hasPhone ? formatDisplayPhone(g.phone) : "ללא טלפון"}</td>
             <td class="py-3 px-3 text-stone-500">${g.group || "-"}</td>
             <td class="py-3 px-3">
               <select data-id="${g.id}" class="status-select px-2.5 py-1 rounded-lg text-xs border border-transparent cursor-pointer ${badgeClass}">
@@ -303,11 +327,13 @@
             </td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-2">
-                <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                  g.whatsappSent ? "bg-stone-200 text-stone-700 hover:bg-stone-300" : "bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm"
-                }">
-                  ${g.whatsappSent ? "✓ נשלח שוב" : "שלח בווצאפ"}
-                </a>
+                ${hasPhone ? `
+                  <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    g.whatsappSent ? "bg-stone-200 text-stone-700 hover:bg-stone-300" : "bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm"
+                  }">
+                    ${g.whatsappSent ? "✓ נשלח שוב" : "שלח בווצאפ"}
+                  </a>
+                ` : `<span class="px-2.5 py-1 rounded-xl text-[11px] bg-stone-100 text-stone-400">אין נייד</span>`}
                 <button data-del-id="${g.id}" class="del-btn text-stone-400 hover:text-rose-600 px-1.5 py-1" title="מחק מהגיליון">✕</button>
               </div>
             </td>
@@ -321,7 +347,7 @@
           const guest = allGuests.find((x) => x.id === id);
           if (guest) guest.whatsappSent = true;
           renderDashboard();
-          postToSheet({ id, whatsappSent: true });
+          postToSheet({ id, name: guest?.name, phone: guest?.phone, whatsappSent: true });
         });
       });
 
@@ -338,6 +364,8 @@
           renderDashboard();
           postToSheet({
             id,
+            name: guest?.name,
+            phone: guest?.phone,
             status: newStatus,
             guestsCount: count,
             updatedAt: new Date().toLocaleString("he-IL")
@@ -349,9 +377,10 @@
         btn.addEventListener("click", async () => {
           if (!confirm("למחוק איש קשר זה מהגיליון?")) return;
           const id = btn.dataset.delId;
+          const guest = allGuests.find((x) => x.id === id);
           allGuests = allGuests.filter((x) => x.id !== id);
           renderDashboard();
-          await postToSheet({ action: "delete", id });
+          await postToSheet({ action: "delete", id, name: guest?.name, phone: guest?.phone });
         });
       });
     }
@@ -388,7 +417,7 @@
     document.getElementById("exportExcelBtn").addEventListener("click", () => {
       const exportRows = allGuests.map((g) => ({
         "שם מלא": g.name,
-        "טלפון": formatDisplayPhone(g.id),
+        "טלפון": g.phone ? formatDisplayPhone(g.phone) : "",
         "קבוצה": g.group || "כללי",
         "אישור הגעה": g.status || "ממתין",
         "כמות מגיעים": g.status === "כן" ? (g.guestsCount || 1) : 0,
