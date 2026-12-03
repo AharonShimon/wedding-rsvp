@@ -175,7 +175,7 @@
         </button>
       </div>
     </section>
-    
+
     <footer class="text-center text-xs text-[#9C9186] pt-2">
       אורית & אהרון • 17.03.2027 • אולם נסיה
     </footer>
@@ -316,6 +316,10 @@
               guestCount = existing.guestsCount;
               document.getElementById("guestCountDisplay").textContent = guestCount;
             }
+            if (existing.dietary) {
+              const matchPill = document.querySelector(`.diet-pill[data-diet="${existing.dietary}"]`);
+              if (matchPill) matchPill.click();
+            }
             if (existing.blessing) {
               document.getElementById("inputBlessing").value = existing.blessing;
             }
@@ -394,12 +398,29 @@
             if (!result.ok) throw new Error(result.error || "Save failed");
             savedOk = true;
           } catch (redirectErr) {
-            const checkRes = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}&t=${Date.now()}`, {
-              credentials: "omit"
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              credentials: "omit",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
             });
-            const checkData = await checkRes.json();
-            if (checkData.ok && checkData.guest && checkData.guest.status === selectedStatus) {
-              savedOk = true;
+
+            for (let attempt = 0; attempt < 4; attempt++) {
+              await new Promise((r) => setTimeout(r, 1000));
+              const checkRes = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}&t=${Date.now()}`, {
+                credentials: "omit"
+              });
+              const checkData = await checkRes.json();
+              if (
+                checkData.ok &&
+                checkData.guest &&
+                checkData.guest.status === selectedStatus &&
+                Number(checkData.guest.guestsCount || 0) === finalCount
+              ) {
+                savedOk = true;
+                break;
+              }
             }
           }
           if (!savedOk) throw new Error("השמירה לא אומתה מול הגיליון");
