@@ -42,8 +42,8 @@
     </h1>
     <p class="text-sm text-[#6E655D] mt-2">מתרגשים להזמין אתכם לחגוג איתנו את יום חתונתנו</p>
 
-    <div class="mt-6 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] aspect-[9/14] max-h-[460px] mx-auto">
-      <video id="weddingVideo" class="w-full h-full object-cover" playsinline webkit-playsinline controls preload="metadata">
+    <div class="mt-6 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] aspect-video w-full mx-auto">
+      <video id="weddingVideo" class="w-full h-full object-contain bg-[#1C1917]" playsinline webkit-playsinline controls preload="metadata">
         <source id="videoSource" src="./video.mp4" type="video/mp4" />
       </video>
 
@@ -101,7 +101,7 @@
 
     <!-- טופס אישור הגעה אינטראקטיבי -->
     <section class="glass-card rounded-3xl p-6 shadow-md">
-      <div class="text-center mb-5">
+      <div id="rsvpHeader" class="text-center mb-5">
         <h3 id="guestGreeting" class="font-serif-he text-2xl font-bold text-[#262320]">אישור הגעה</h3>
         <p id="guestSubText" class="text-sm text-[#6E655D] mt-1">נשמח לדעת האם תגיעו לשמוח איתנו</p>
       </div>
@@ -244,6 +244,17 @@
     const blessingWrapper = document.getElementById("blessingWrapper");
     const submitBtn = document.getElementById("submitBtn");
 
+    function setHeaderForForm(name) {
+      document.getElementById("rsvpHeader").classList.remove("hidden");
+      if (name) {
+        document.getElementById("guestGreeting").textContent = `היי ${name}!`;
+        document.getElementById("guestSubText").textContent = "נשמח לדעת האם תגיעו לשמוח איתנו";
+      } else {
+        document.getElementById("guestGreeting").textContent = "אישור הגעה";
+        document.getElementById("guestSubText").textContent = "נשמח לדעת האם תגיעו לשמוח איתנו";
+      }
+    }
+
     function selectStatus(status) {
       selectedStatus = status;
       submitBtn.disabled = false;
@@ -291,12 +302,11 @@
     async function loadGuestData() {
       if (!guestId) {
         document.getElementById("manualIdentityFields").classList.remove("hidden");
+        setHeaderForForm(guestName);
         return;
       }
 
-      if (guestName) {
-        document.getElementById("guestGreeting").textContent = `היי ${guestName}!`;
-      }
+      setHeaderForForm(guestName);
 
       if (!isSheetConnected) return;
 
@@ -310,7 +320,6 @@
         if (existing) {
           if (existing.name) {
             guestName = existing.name;
-            document.getElementById("guestGreeting").textContent = `היי ${guestName}!`;
           }
           if (existing.status === "כן" || existing.status === "לא") {
             selectStatus(existing.status);
@@ -326,14 +335,18 @@
               document.getElementById("inputBlessing").value = existing.blessing;
             }
             showConfirmation(existing.status, guestCount, existing.blessing || "");
+            return;
           }
         }
+        setHeaderForForm(guestName);
       } catch (err) {
         console.error("Failed to fetch guest:", err);
+        setHeaderForForm(guestName);
       }
     }
 
     function showConfirmation(status, count, blessing = "") {
+      document.getElementById("rsvpHeader").classList.add("hidden");
       document.getElementById("rsvpForm").classList.add("hidden");
       document.getElementById("confirmationView").classList.remove("hidden");
 
@@ -362,6 +375,7 @@
     document.getElementById("editRsvpBtn").addEventListener("click", () => {
       document.getElementById("confirmationView").classList.add("hidden");
       document.getElementById("rsvpForm").classList.remove("hidden");
+      setHeaderForForm(guestName);
     });
 
     document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
