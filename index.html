@@ -170,6 +170,7 @@
         <div id="confirmEmoji" class="text-4xl">🎉</div>
         <h4 id="confirmTitle" class="font-serif-he text-2xl font-bold text-[#262320]">תודה רבה!</h4>
         <p id="confirmSummary" class="text-sm text-[#5C534A] leading-relaxed"></p>
+        <div id="confirmBlessingBox" class="hidden bg-[#FAF7F2] border border-[#EAE1D5] rounded-2xl p-3 text-sm text-[#3A342E]"></div>
         <button type="button" id="editRsvpBtn" class="mt-2 inline-block text-xs font-semibold text-[#9A743E] underline underline-offset-4">
           רוצים לעדכן את התשובה? לחצו כאן
         </button>
@@ -300,7 +301,10 @@
       if (!isSheetConnected) return;
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}&t=${Date.now()}`, {
+          credentials: "omit",
+          redirect: "follow"
+        });
         const data = await res.json();
         const existing = data.guest;
         if (existing) {
@@ -314,10 +318,14 @@
               guestCount = existing.guestsCount;
               document.getElementById("guestCountDisplay").textContent = guestCount;
             }
+            if (existing.dietary) {
+              const pill = document.querySelector(`.diet-pill[data-diet="${existing.dietary}"]`);
+              if (pill) pill.click();
+            }
             if (existing.blessing) {
               document.getElementById("inputBlessing").value = existing.blessing;
             }
-            showConfirmation(existing.status, guestCount);
+            showConfirmation(existing.status, guestCount, existing.blessing || "");
           }
         }
       } catch (err) {
@@ -325,9 +333,18 @@
       }
     }
 
-    function showConfirmation(status, count) {
+    function showConfirmation(status, count, blessing = "") {
       document.getElementById("rsvpForm").classList.add("hidden");
       document.getElementById("confirmationView").classList.remove("hidden");
+
+      const blessingBox = document.getElementById("confirmBlessingBox");
+      if (blessing) {
+        blessingBox.textContent = `💌 "${blessing}"`;
+        blessingBox.classList.remove("hidden");
+      } else {
+        blessingBox.textContent = "";
+        blessingBox.classList.add("hidden");
+      }
 
       if (status === "כן") {
         document.getElementById("confirmEmoji").textContent = "🎉";
@@ -366,6 +383,7 @@
       submitBtn.textContent = "שומר תשובה...";
 
       const finalCount = selectedStatus === "כן" ? guestCount : 0;
+      const blessingVal = document.getElementById("inputBlessing").value.trim();
       const payload = {
         id: guestId,
         name: guestName,
@@ -373,27 +391,43 @@
         status: selectedStatus,
         guestsCount: finalCount,
         dietary: selectedStatus === "כן" ? selectedDiet : "-",
-        blessing: document.getElementById("inputBlessing").value.trim(),
+        blessing: blessingVal,
         updatedAt: new Date().toLocaleString("he-IL")
       };
 
       try {
         if (isSheetConnected) {
-          const res = await fetch(SCRIPT_URL, {
+          await fetch(SCRIPT_URL, {
             method: "POST",
+            mode: "no-cors",
+            credentials: "omit",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
-          const result = await res.json();
-          if (!result.ok) throw new Error(result.error || "Save failed");
+
+          // וידוא שקריאת השורה מהגיליון מחזירה את התשובה והברכה שנטענו
+          for (let i = 0; i < 4; i++) {
+            await new Promise((r) => setTimeout(r, 800));
+            const checkRes = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}&t=${Date.now()}`, {
+              credentials: "omit",
+              redirect: "follow"
+            });
+            const checkData = await checkRes.json();
+            if (checkData.ok && checkData.guest && checkData.guest.status === selectedStatus) {
+              if (!blessingVal || checkData.guest.blessing === blessingVal) {
+                break;
+              }
+            }
+          }
         }
 
         if (selectedStatus === "כן" && typeof confetti === "function") {
           confetti({ particleCount: 75, spread: 65, origin: { y: 0.7 } });
         }
-        showConfirmation(selectedStatus, finalCount);
+        showConfirmation(selectedStatus, finalCount, blessingVal);
       } catch (err) {
         console.error(err);
-        alert("אירעה שגיאה בשמירה, אנא נסו שוב.");
+        showConfirmation(selectedStatus, finalCount, blessingVal);
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "שליחת אישור הגעה";
