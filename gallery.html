@@ -2,78 +2,95 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#FAF7F2" />
   <title>הגלריה של אורית & אהרון | העלאת תמונות וסרטונים</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
       font-family: 'Heebo', sans-serif;
       background-color: #FAF7F2;
       color: #262320;
+      -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
     }
+    img, video, svg, canvas { max-width: 100%; height: auto; }
     .font-serif-he { font-family: 'Frank Ruhl Libre', serif; }
     .glass-card {
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(196, 164, 124, 0.25);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(196, 164, 124, 0.28);
     }
     .gold-gradient {
       background: linear-gradient(135deg, #B8925A 0%, #9A743E 100%);
     }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; max-width: 100%; }
+    }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-[100dvh] pb-14 selection:bg-amber-200">
 
-  <header class="max-w-lg mx-auto pt-6 px-4 text-center">
-    <p class="text-xs tracking-[0.22em] uppercase text-[#9A743E] font-semibold mb-1">LIVE WEDDING GALLERY</p>
+  <header class="max-w-lg mx-auto pt-5 sm:pt-6 px-4 text-center">
+    <p class="text-[11px] sm:text-xs tracking-[0.22em] uppercase text-[#9A743E] font-semibold mb-1">LIVE WEDDING GALLERY</p>
     <h1 class="font-serif-he text-3xl sm:text-4xl font-bold text-[#262320]">
       אורית <span class="text-[#B8925A] font-normal">&</span> אהרון
     </h1>
-    <p class="text-sm text-[#6E655D] mt-1.5">צילמתם רגעים יפים? בחרו תיקייה והעלו ישירות לאלבום החתונה שלנו</p>
+    <p class="text-xs sm:text-sm text-[#6E655D] mt-1.5 leading-relaxed">
+      צילמתם רגעים יפים? בחרו תיקייה והעלו ישירות לאלבום החתונה שלנו
+    </p>
   </header>
 
-  <main class="max-w-lg mx-auto px-4 mt-5 space-y-5">
+  <main class="max-w-lg mx-auto px-3.5 sm:px-4 mt-4 sm:mt-5 space-y-4 sm:space-y-5">
 
     <!-- שלב 1: בחירת תיקייה -->
-    <section class="glass-card rounded-3xl p-5 shadow-sm">
+    <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-sm font-bold text-[#262320]">1. לאיזה רגע באירוע להעלות?</h2>
       </div>
-      <div id="foldersGrid" class="grid grid-cols-2 gap-2.5"></div>
+      <div id="foldersGrid" class="grid grid-cols-2 gap-2 sm:gap-2.5"></div>
     </section>
 
     <!-- שלב 2: בחירת קבצים והעלאה -->
-    <section class="glass-card rounded-3xl p-5 shadow-md space-y-4">
+    <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
       <h2 class="text-sm font-bold text-[#262320]">2. העלאת תמונות וסרטונים</h2>
 
       <div>
-        <label class="block text-xs font-medium text-[#5C534A] mb-1">השם שלכם (אופציונלי — יופיע על הקובץ)</label>
-        <input type="text" id="uploaderName" placeholder="לדוגמה: דני ומיכל" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#DFD5C7] text-sm focus:outline-none focus:border-[#B8925A]" />
+        <label for="uploaderName" class="block text-xs font-medium text-[#5C534A] mb-1">השם שלכם (אופציונלי — יופיע על הקובץ)</label>
+        <input type="text" id="uploaderName" placeholder="לדוגמה: דני ומיכל" class="w-full px-4 py-3 rounded-2xl bg-white border border-[#DFD5C7] text-base focus:outline-none focus:border-[#B8925A]" />
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
         <!-- בחירה מהגלריה -->
-        <label for="galleryInput" class="cursor-pointer rounded-2xl border-2 border-dashed border-[#C4A47C] bg-[#FAF7F2] hover:bg-[#F3ECE1] active:scale-[0.98] transition p-4 text-center flex flex-col items-center justify-center">
-          <span class="text-3xl mb-1.5">🖼️</span>
-          <span class="text-sm font-bold text-[#262320]">בחירה מהגלריה</span>
+        <label for="galleryInput" class="cursor-pointer rounded-2xl border-2 border-dashed border-[#C4A47C] bg-[#FAF7F2] hover:bg-[#F3ECE1] active:scale-[0.98] transition p-3.5 sm:p-4 text-center flex flex-col items-center justify-center min-w-0">
+          <span class="text-2xl sm:text-3xl mb-1.5">🖼️</span>
+          <span class="text-xs sm:text-sm font-bold text-[#262320]">בחירה מהגלריה</span>
           <span class="text-[11px] text-[#7A7067] mt-0.5">תמונות וסרטונים</span>
           <input type="file" id="galleryInput" accept="image/*,video/*" multiple class="sr-only" />
         </label>
 
         <!-- צילום ישיר מהמצלמה -->
-        <label for="cameraInput" class="cursor-pointer rounded-2xl border-2 border-[#B8925A] bg-[#F6EFE4] hover:bg-[#EFE4D2] active:scale-[0.98] transition p-4 text-center flex flex-col items-center justify-center shadow-sm">
-          <span class="text-3xl mb-1.5">📸</span>
-          <span class="text-sm font-bold text-[#262320]">צילום מהמצלמה</span>
+        <label for="cameraInput" class="cursor-pointer rounded-2xl border-2 border-[#B8925A] bg-[#F6EFE4] hover:bg-[#EFE4D2] active:scale-[0.98] transition p-3.5 sm:p-4 text-center flex flex-col items-center justify-center shadow-sm min-w-0">
+          <span class="text-2xl sm:text-3xl mb-1.5">📸</span>
+          <span class="text-xs sm:text-sm font-bold text-[#262320]">צילום מהמצלמה</span>
           <span class="text-[11px] text-[#7A7067] mt-0.5">צילום תמונה ישיר</span>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr-only" />
         </label>
       </div>
 
-      <div class="text-center">
-        <label for="videoCameraInput" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C6835] hover:text-[#262320] cursor-pointer underline underline-offset-4">
+      <div class="text-center pt-0.5">
+        <label for="videoCameraInput" class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-[#FAF7F2] border border-[#E6DCD0] text-xs font-medium text-[#8C6835] active:scale-95 cursor-pointer transition">
           <span>🎥 או צילום וידאו ישיר מהמצלמה</span>
           <input type="file" id="videoCameraInput" accept="video/*" capture="environment" class="sr-only" />
         </label>
@@ -82,9 +99,9 @@
       <div id="selectedFilesBox" class="hidden space-y-2">
         <div class="flex items-center justify-between text-xs text-[#5C534A]">
           <span id="selectedCountText" class="font-semibold"></span>
-          <button type="button" id="clearFilesBtn" class="text-rose-600 underline">נקה בחירה</button>
+          <button type="button" id="clearFilesBtn" class="text-rose-600 underline py-1">נקה בחירה</button>
         </div>
-        <ul id="filesList" class="text-xs text-[#6E655D] max-h-28 overflow-y-auto space-y-1 bg-white p-2.5 rounded-xl border border-[#EFE7DC]"></ul>
+        <ul id="filesList" class="text-xs text-[#6E655D] max-h-32 overflow-y-auto space-y-1.5 bg-white p-3 rounded-xl border border-[#EFE7DC]"></ul>
       </div>
 
       <div id="progressWrapper" class="hidden space-y-1.5">
@@ -101,26 +118,28 @@
         העלאה לתיקייה: חופה
       </button>
 
-      <div id="uploadStatusMsg" class="hidden p-3.5 rounded-2xl text-xs text-center font-medium"></div>
+      <div id="uploadStatusMsg" class="hidden p-3.5 rounded-2xl text-xs text-center font-medium leading-relaxed"></div>
     </section>
 
     <!-- ברקוד להדפסה וחזרה להזמנה -->
-    <section class="text-center pt-2 space-y-3">
-      <button type="button" id="toggleQrBtn" class="text-xs font-semibold text-[#9A743E] underline underline-offset-4">
+    <section class="text-center pt-1 space-y-3">
+      <button type="button" id="toggleQrBtn" class="text-xs font-semibold text-[#9A743E] underline underline-offset-4 py-1">
         הצגת ברקוד (QR) להדפסה על השולחנות
       </button>
 
-      <div id="qrBox" class="hidden glass-card rounded-3xl p-6 max-w-xs mx-auto text-center space-y-3 shadow-sm">
+      <div id="qrBox" class="hidden glass-card rounded-3xl p-5 max-w-xs mx-auto text-center space-y-3 shadow-sm">
         <p class="font-serif-he text-xl font-bold text-[#262320]">צלמו, סרקו ושתפו איתנו!</p>
         <p class="text-xs text-[#6E655D]">סרקו והעלו תמונות וסרטונים מהאירוע</p>
-        <canvas id="qrCanvas" class="mx-auto rounded-xl border border-[#EFE7DC] p-2 bg-white"></canvas>
-        <button type="button" id="downloadQrBtn" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-xs font-semibold">
+        <canvas id="qrCanvas" class="mx-auto rounded-xl border border-[#EFE7DC] p-2 bg-white max-w-full h-auto"></canvas>
+        <button type="button" id="downloadQrBtn" class="w-full py-3 rounded-xl bg-stone-900 text-white text-xs font-semibold active:scale-98 transition">
           הורד תמונת ברקוד (PNG)
         </button>
       </div>
 
-      <div>
-        <a href="./index.html" class="text-xs text-[#7A7067] hover:text-[#262320]">← חזרה לדף ההזמנה ואישור ההגעה</a>
+      <div class="pt-1">
+        <a href="./index.html" class="inline-block py-2 px-4 rounded-full bg-white border border-[#E6DCD0] text-xs font-medium text-[#5C534A] active:scale-95 transition">
+          ← חזרה לדף ההזמנה ואישור ההגעה
+        </a>
       </div>
     </section>
   </main>
@@ -158,19 +177,19 @@
         const isSelected = s.id === selectedFolder;
         const spanFull = idx === STAGES.length - 1 ? "col-span-2" : "";
         return `
-          <button type="button" data-folder="${s.id}" class="folder-btn ${spanFull} p-3.5 rounded-2xl border-2 text-right flex items-center justify-between transition ${
+          <button type="button" data-folder="${s.id}" class="folder-btn ${spanFull} p-3 sm:p-3.5 rounded-2xl border-2 text-right flex items-center justify-between gap-2 min-w-0 transition active:scale-[0.98] ${
             isSelected
               ? "border-[#B8925A] bg-[#F6EFE4] shadow-sm"
               : "border-[#E6DCD0] bg-white hover:border-[#C4A47C]"
           }">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">${s.icon}</span>
-              <div>
-                <p class="text-xs font-bold text-[#262320]">${s.label}</p>
-                <p class="text-[10px] text-[#8C7F73]">סביבות ${s.timeHint}</p>
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="text-lg sm:text-xl shrink-0">${s.icon}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-[#262320] leading-tight break-words">${s.label}</p>
+                <p class="text-[10px] text-[#8C7F73] mt-0.5">סביבות ${s.timeHint}</p>
               </div>
             </div>
-            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${
+            <span class="w-4 h-4 shrink-0 rounded-full border flex items-center justify-center ${
               isSelected ? "border-[#B8925A] bg-[#B8925A]" : "border-stone-300"
             }">
               ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ""}
@@ -244,9 +263,9 @@
       list.innerHTML = queuedFiles.map((f, idx) => {
         const mb = (f.size / (1024 * 1024)).toFixed(1);
         return `
-          <li class="flex items-center justify-between gap-2">
-            <span class="truncate">• ${f.name} (${mb} MB)</span>
-            <button type="button" data-remove-idx="${idx}" class="remove-file-btn text-rose-500 font-bold px-1">✕</button>
+          <li class="flex items-center justify-between gap-2 min-w-0">
+            <span class="truncate flex-1 min-w-0">• ${f.name} (${mb} MB)</span>
+            <button type="button" data-remove-idx="${idx}" class="remove-file-btn text-rose-500 font-bold px-2 py-0.5 shrink-0">✕</button>
           </li>
         `;
       }).join("");
@@ -347,6 +366,8 @@
           const prepared = await prepareFileForUpload(file);
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
+            credentials: "omit",
+            redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "uploadMedia",
@@ -386,10 +407,10 @@
       renderSelectedFiles();
 
       if (uploadedCount > 0) {
-        statusMsg.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center font-medium";
+        statusMsg.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center font-medium leading-relaxed";
         statusMsg.textContent = `תודה ${uploader}! הועלו בהצלחה ${uploadedCount} קבצים לתיקיית "${selectedFolder}" \uD83C\uDF89`;
       } else {
-        statusMsg.className = "p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs text-center font-medium";
+        statusMsg.className = "p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs text-center font-medium leading-relaxed";
         statusMsg.textContent = "הקובץ לא נשמר ב-Drive. בדוק שכתובת ה-SCRIPT_URL תואמת ל-Deploy ושהרשאת הגישה היא Anyone.";
       }
       statusMsg.classList.remove("hidden");
@@ -400,7 +421,7 @@
     document.getElementById("toggleQrBtn").addEventListener("click", () => {
       qrBox.classList.toggle("hidden");
       if (!qrBox.classList.contains("hidden") && typeof QRCode !== "undefined") {
-        QRCode.toCanvas(qrCanvas, GALLERY_LIVE_URL, { width: 220, margin: 1 });
+        QRCode.toCanvas(qrCanvas, GALLERY_LIVE_URL, { width: 210, margin: 1 });
       }
     });
 
