@@ -52,13 +52,12 @@
     </h1>
     <p class="text-xs sm:text-sm text-[#6E655D] mt-1.5">מתרגשים להזמין אתכם לחגוג איתנו את יום חתונתנו</p>
 
-    <!-- אזור הסרטון מותאם למובייל ללא חיתוך וללא הורדה מראש -->
-    <div class="mt-5 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] mx-auto min-h-[210px]">
-      <video id="weddingVideo" class="w-full h-auto max-h-[62svh] object-contain block mx-auto" playsinline webkit-playsinline controls preload="none">
+    <!-- מיכל סרטון בפרופורציה מלאה וטעינה עצלה -->
+    <div class="mt-5 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] mx-auto w-full aspect-[9/16] max-h-[62svh]">
+      <video id="weddingVideo" class="w-full h-full object-contain block mx-auto" playsinline webkit-playsinline controls preload="none">
         <source id="videoSource" src="./video.mp4" type="video/mp4" />
       </video>
 
-      <!-- מסך פתיחה לחיץ שמאיץ את טעינת הדף בנייד -->
       <button type="button" id="videoCover" class="absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#2C2621] to-[#1A1714] text-[#FAF7F2] cursor-pointer group">
         <div class="w-16 h-16 rounded-full bg-[#B8925A]/25 border border-[#B8925A]/60 flex items-center justify-center mb-3 group-active:scale-95 transition">
           <svg class="w-7 h-7 text-[#E8D5B7] translate-x-[-1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -232,7 +231,6 @@
       videoPlaceholder.classList.remove("hidden");
     });
 
-    // שעון עצר לאירוע
     const weddingTime = new Date("2027-03-17T19:30:00+02:00").getTime();
     function updateCountdown() {
       const diff = Math.max(0, weddingTime - Date.now());
@@ -244,7 +242,6 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // הוספה ליומן (iOS + Android)
     document.getElementById("addCalendarBtn").addEventListener("click", () => {
       const icsContent = [
         "BEGIN:VCALENDAR",
