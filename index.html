@@ -2,69 +2,50 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#FAF7F2" />
   <title>אורית & אהרון | הזמנה לחתונה</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://script.google.com" crossorigin />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      margin: 0;
+    body {
       font-family: 'Heebo', sans-serif;
       background-color: #FAF7F2;
       color: #262320;
-      -webkit-text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
     }
-    img, video, svg, canvas { max-width: 100%; height: auto; }
     .font-serif-he { font-family: 'Frank Ruhl Libre', serif; }
     .glass-card {
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid rgba(196, 164, 124, 0.28);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(196, 164, 124, 0.25);
     }
     .gold-gradient {
       background: linear-gradient(135deg, #B8925A 0%, #9A743E 100%);
     }
-    .choice-card { transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease; }
+    .choice-card { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
     .choice-card:active { transform: scale(0.98); }
-    @media (max-width: 640px) {
-      input, select, textarea { font-size: 16px !important; max-width: 100%; }
-    }
   </style>
 </head>
-<body class="min-h-[100dvh] pb-14 selection:bg-amber-200">
+<body class="min-h-screen pb-14 selection:bg-amber-200">
 
   <!-- כותרת וסרטון הזמנה -->
-  <header class="max-w-lg mx-auto pt-5 sm:pt-6 px-3.5 sm:px-4 text-center">
-    <p class="text-[11px] sm:text-xs tracking-[0.22em] uppercase text-[#9A743E] font-medium mb-1.5">SAVE THE DATE • הנכם מוזמנים</p>
+  <header class="max-w-lg mx-auto pt-6 px-4 text-center">
+    <p class="text-xs tracking-[0.25em] uppercase text-[#9A743E] font-medium mb-2">SAVE THE DATE • הנכם מוזמנים</p>
     <h1 class="font-serif-he text-4xl sm:text-5xl font-bold text-[#262320] tracking-tight">
       אורית <span class="text-[#B8925A] font-normal">&</span> אהרון
     </h1>
-    <p class="text-xs sm:text-sm text-[#6E655D] mt-1.5">מתרגשים להזמין אתכם לחגוג איתנו את יום חתונתנו</p>
+    <p class="text-sm text-[#6E655D] mt-2">מתרגשים להזמין אתכם לחגוג איתנו את יום חתונתנו</p>
 
-    <!-- מיכל סרטון בפרופורציה מלאה וטעינה עצלה -->
-    <div class="mt-5 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] mx-auto w-full aspect-[9/16] max-h-[62svh]">
-      <video id="weddingVideo" class="w-full h-full object-contain block mx-auto" playsinline webkit-playsinline controls preload="none">
+    <div class="mt-6 relative rounded-3xl overflow-hidden shadow-xl border border-[#E6DCD0] bg-[#1C1917] aspect-[9/14] max-h-[460px] mx-auto">
+      <video id="weddingVideo" class="w-full h-full object-cover" playsinline webkit-playsinline controls preload="metadata">
         <source id="videoSource" src="./video.mp4" type="video/mp4" />
       </video>
-
-      <button type="button" id="videoCover" class="absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#2C2621] to-[#1A1714] text-[#FAF7F2] cursor-pointer group">
-        <div class="w-16 h-16 rounded-full bg-[#B8925A]/25 border border-[#B8925A]/60 flex items-center justify-center mb-3 group-active:scale-95 transition">
-          <svg class="w-7 h-7 text-[#E8D5B7] translate-x-[-1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </div>
-        <p class="font-serif-he text-2xl text-[#E8D5B7]">אורית & אהרון</p>
-        <p class="text-xs text-[#D4B07A] mt-1.5 font-medium">לחצו לצפייה בסרטון ההזמנה 🎬</p>
-      </button>
 
       <div id="videoPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#2C2621] to-[#1A1714] text-[#FAF7F2]">
         <div class="w-16 h-16 rounded-full bg-[#B8925A]/20 border border-[#B8925A]/50 flex items-center justify-center mb-4">
@@ -76,53 +57,53 @@
     </div>
   </header>
 
-  <main class="max-w-lg mx-auto px-3.5 sm:px-4 mt-5 space-y-4 sm:space-y-5">
+  <main class="max-w-lg mx-auto px-4 mt-6 space-y-5">
     <!-- פרטי האירוע ושעון עצר -->
-    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-sm text-center">
+    <section class="glass-card rounded-3xl p-6 shadow-sm text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F3ECE1] text-[#8C6835] text-xs font-semibold mb-3">
         <span>יום רביעי</span><span>•</span><span>17.03.2027</span>
       </div>
 
       <h2 class="font-serif-he text-2xl font-bold text-[#262320]">אולם נסיה, צומת ראם</h2>
-      <p class="text-xs sm:text-sm text-[#6E655D] mt-1">קבלת פנים: 19:30 | חופה וקידושין: 20:30</p>
+      <p class="text-sm text-[#6E655D] mt-1">קבלת פנים: 19:30 | חופה וקידושין: 20:30</p>
 
       <div class="grid grid-cols-4 gap-2 mt-5 pt-5 border-t border-[#EFE7DC]">
         <div class="bg-[#FAF7F2] rounded-2xl py-2.5 px-1">
-          <div id="cd-days" class="text-lg sm:text-xl font-bold text-[#9A743E]">0</div>
+          <div id="cd-days" class="text-xl font-bold text-[#9A743E]">0</div>
           <div class="text-[11px] text-[#7A7067]">ימים</div>
         </div>
         <div class="bg-[#FAF7F2] rounded-2xl py-2.5 px-1">
-          <div id="cd-hours" class="text-lg sm:text-xl font-bold text-[#9A743E]">0</div>
+          <div id="cd-hours" class="text-xl font-bold text-[#9A743E]">0</div>
           <div class="text-[11px] text-[#7A7067]">שעות</div>
         </div>
         <div class="bg-[#FAF7F2] rounded-2xl py-2.5 px-1">
-          <div id="cd-mins" class="text-lg sm:text-xl font-bold text-[#9A743E]">0</div>
+          <div id="cd-mins" class="text-xl font-bold text-[#9A743E]">0</div>
           <div class="text-[11px] text-[#7A7067]">דקות</div>
         </div>
         <div class="bg-[#FAF7F2] rounded-2xl py-2.5 px-1">
-          <div id="cd-secs" class="text-lg sm:text-xl font-bold text-[#9A743E]">0</div>
+          <div id="cd-secs" class="text-xl font-bold text-[#9A743E]">0</div>
           <div class="text-[11px] text-[#7A7067]">שניות</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 mt-5">
-        <a href="https://waze.com/ul?q=%D7%90%D7%95%D7%9C%D7%9D%20%D7%A0%D7%A1%D7%99%D7%94%20%D7%A6%D7%95%D7%9E%D7%AA%20%D7%A8%D7%90%D7%9D&navigate=yes" target="_blank" rel="noopener" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition active:scale-95">
+      <div class="grid grid-cols-3 gap-2.5 mt-5">
+        <a href="https://waze.com/ul?q=%D7%90%D7%95%D7%9C%D7%9D%20%D7%A0%D7%A1%D7%99%D7%94%20%D7%A6%D7%95%D7%9E%D7%AA%20%D7%A8%D7%90%D7%9D&navigate=yes" target="_blank" rel="noopener" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition">
           <span class="text-base">🚗</span><span>ניווט Waze</span>
         </a>
-        <a href="https://maps.google.com/?q=%D7%90%D7%95%D7%9C%D7%9D+%D7%A0%D7%A1%D7%99%D7%94+%D7%A6%D7%95%D7%9E%D7%AA+%D7%A8%D7%90%D7%9D" target="_blank" rel="noopener" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition active:scale-95">
+        <a href="https://maps.google.com/?q=%D7%90%D7%95%D7%9C%D7%9D+%D7%A0%D7%A1%D7%99%D7%94+%D7%A6%D7%95%D7%9E%D7%AA+%D7%A8%D7%90%D7%9D" target="_blank" rel="noopener" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition">
           <span class="text-base">📍</span><span>Google Maps</span>
         </a>
-        <button type="button" id="addCalendarBtn" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition active:scale-95">
+        <button type="button" id="addCalendarBtn" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#262320] text-xs font-medium transition">
           <span class="text-base">📅</span><span>שמור ביומן</span>
         </button>
       </div>
     </section>
 
     <!-- טופס אישור הגעה אינטראקטיבי -->
-    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-md">
+    <section class="glass-card rounded-3xl p-6 shadow-md">
       <div class="text-center mb-5">
         <h3 id="guestGreeting" class="font-serif-he text-2xl font-bold text-[#262320]">אישור הגעה</h3>
-        <p id="guestSubText" class="text-xs sm:text-sm text-[#6E655D] mt-1">נשמח לדעת האם תגיעו לשמוח איתנו</p>
+        <p id="guestSubText" class="text-sm text-[#6E655D] mt-1">נשמח לדעת האם תגיעו לשמוח איתנו</p>
       </div>
 
       <form id="rsvpForm" class="space-y-4">
@@ -137,14 +118,14 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-          <button type="button" id="btnYes" class="choice-card p-3.5 sm:p-4 rounded-2xl border-2 border-[#E6DCD0] bg-white text-center flex flex-col items-center gap-1.5">
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btnYes" class="choice-card p-4 rounded-2xl border-2 border-[#E6DCD0] bg-white text-center flex flex-col items-center gap-1.5">
             <span class="text-2xl">🥂</span>
             <span class="font-bold text-sm text-[#262320]">כן, מגיע/ה!</span>
             <span class="text-[11px] text-[#7A7067]">בשמחה רבה</span>
           </button>
 
-          <button type="button" id="btnNo" class="choice-card p-3.5 sm:p-4 rounded-2xl border-2 border-[#E6DCD0] bg-white text-center flex flex-col items-center gap-1.5">
+          <button type="button" id="btnNo" class="choice-card p-4 rounded-2xl border-2 border-[#E6DCD0] bg-white text-center flex flex-col items-center gap-1.5">
             <span class="text-2xl">💌</span>
             <span class="font-bold text-sm text-[#262320]">לא אוכל להגיע</span>
             <span class="text-[11px] text-[#7A7067]">אשמח מרחוק</span>
@@ -152,25 +133,25 @@
         </div>
 
         <div id="attendingDetails" class="hidden space-y-4 pt-2">
-          <div class="bg-[#FAF7F2] p-3.5 sm:p-4 rounded-2xl border border-[#EAE1D5] flex items-center justify-between">
+          <div class="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EAE1D5] flex items-center justify-between">
             <div>
               <p class="text-sm font-semibold text-[#262320]">כמה תגיעו?</p>
               <p class="text-xs text-[#7A7067]">כולל אותך</p>
             </div>
             <div class="flex items-center gap-3">
-              <button type="button" id="decGuests" class="w-10 h-10 rounded-full bg-white border border-[#DFD5C7] font-bold text-lg flex items-center justify-center active:scale-95">-</button>
+              <button type="button" id="decGuests" class="w-9 h-9 rounded-full bg-white border border-[#DFD5C7] font-bold text-lg flex items-center justify-center active:scale-95">-</button>
               <span id="guestCountDisplay" class="w-6 text-center font-bold text-lg text-[#9A743E]">1</span>
-              <button type="button" id="incGuests" class="w-10 h-10 rounded-full bg-white border border-[#DFD5C7] font-bold text-lg flex items-center justify-center active:scale-95">+</button>
+              <button type="button" id="incGuests" class="w-9 h-9 rounded-full bg-white border border-[#DFD5C7] font-bold text-lg flex items-center justify-center active:scale-95">+</button>
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-[#5C534A] mb-2">העדפת מנה (אופציונלי)</label>
             <div class="flex flex-wrap gap-2">
-              <button type="button" data-diet="רגיל" class="diet-pill px-3.5 py-2 rounded-full text-xs font-medium border border-[#B8925A] bg-[#B8925A] text-white">רגיל</button>
-              <button type="button" data-diet="צמחוני" class="diet-pill px-3.5 py-2 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">צמחוני</button>
-              <button type="button" data-diet="טבעוני" class="diet-pill px-3.5 py-2 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">טבעוני</button>
-              <button type="button" data-diet="ללא גלוטן" class="diet-pill px-3.5 py-2 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">ללא גלוטן</button>
+              <button type="button" data-diet="רגיל" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#B8925A] bg-[#B8925A] text-white">רגיל</button>
+              <button type="button" data-diet="צמחוני" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">צמחוני</button>
+              <button type="button" data-diet="טבעוני" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">טבעוני</button>
+              <button type="button" data-diet="ללא גלוטן" class="diet-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#DFD5C7] bg-white text-[#5C534A]">ללא גלוטן</button>
             </div>
           </div>
         </div>
@@ -189,21 +170,20 @@
         <div id="confirmEmoji" class="text-4xl">🎉</div>
         <h4 id="confirmTitle" class="font-serif-he text-2xl font-bold text-[#262320]">תודה רבה!</h4>
         <p id="confirmSummary" class="text-sm text-[#5C534A] leading-relaxed"></p>
-        <button type="button" id="editRsvpBtn" class="mt-2 inline-block text-xs font-semibold text-[#9A743E] underline underline-offset-4 py-1">
+        <button type="button" id="editRsvpBtn" class="mt-2 inline-block text-xs font-semibold text-[#9A743E] underline underline-offset-4">
           רוצים לעדכן את התשובה? לחצו כאן
         </button>
       </div>
     </section>
 
-    <!-- קישור לגלריית החתונה החיה -->
     <section class="text-center">
-      <a href="./gallery.html" class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-white border border-[#DFD5C7] text-xs sm:text-sm font-semibold text-[#5C534A] shadow-xs active:scale-[0.99] transition">
+      <a href="./gallery.html" class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-white border border-[#DFD5C7] text-sm font-semibold text-[#5C534A] shadow-sm active:scale-[0.99] transition">
         <span>📸</span>
-        <span>צילמתם באירוע? העלו תמונות וסרטונים לגלריה החיה</span>
+        <span>צילמתם באירוע? העלו לגלריה החיה</span>
       </a>
     </section>
 
-    <footer class="text-center text-xs text-[#9C9186] pt-1">
+    <footer class="text-center text-xs text-[#9C9186] pt-2">
       אורית & אהרון • 17.03.2027 • אולם נסיה
     </footer>
   </main>
@@ -212,23 +192,9 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLBVoRQpMdXnYSbm6R8jorq8ZPHWTlZ5ny3H4TjPBtA6cKrHmaUB1D6GpCl4tUVIcZkQ/exec";
     const isSheetConnected = SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
 
-    const weddingVideo = document.getElementById("weddingVideo");
-    const videoCover = document.getElementById("videoCover");
-    const videoPlaceholder = document.getElementById("videoPlaceholder");
-
-    videoCover.addEventListener("click", () => {
-      videoCover.classList.add("hidden");
-      weddingVideo.play().catch(() => {});
-    });
-
-    weddingVideo.addEventListener("play", () => {
-      videoCover.classList.add("hidden");
-    });
-
     document.getElementById("videoSource").addEventListener("error", () => {
-      weddingVideo.classList.add("hidden");
-      videoCover.classList.add("hidden");
-      videoPlaceholder.classList.remove("hidden");
+      document.getElementById("weddingVideo").classList.add("hidden");
+      document.getElementById("videoPlaceholder").classList.remove("hidden");
     });
 
     const weddingTime = new Date("2027-03-17T19:30:00+02:00").getTime();
