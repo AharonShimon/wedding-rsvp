@@ -8,12 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Heebo', sans-serif;
-      background-color: #F5F3EF;
-      color: #1F2937;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Heebo', sans-serif; background-color: #F5F3EF; color: #1F2937; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -23,11 +18,11 @@
     <div class="bg-white rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl">
       <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-4 text-xl">🔒</div>
       <h1 class="text-xl font-bold text-gray-900">כניסת מנהלים בלבד</h1>
-      <p class="text-sm text-gray-500 mt-1">מחובר ישירות לגיליון מוזמנים אהרון</p>
+      <p class="text-xs text-gray-500 mt-1">מחובר ישירות לגיליון מוזמנים אהרון</p>
       <form id="pinForm" class="mt-5 space-y-3">
         <input type="password" id="pinInput" inputmode="numeric" placeholder="קוד גישה (1703)" class="w-full px-4 py-3 rounded-2xl border border-gray-300 text-center text-lg tracking-widest focus:outline-none focus:border-amber-600" />
-        <p id="pinError" class="hidden text-sm text-red-600 font-medium">קוד שגוי, נסה שוב</p>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-base transition">
+        <p id="pinError" class="hidden text-xs text-red-600 font-medium">קוד שגוי, נסה שוב</p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm transition">
           כניסה למערכת
         </button>
       </form>
@@ -35,37 +30,37 @@
   </div>
 
   <!-- לוח הבקרה הראשי -->
-  <div id="dashboard" class="hidden max-w-6xl mx-auto px-4 py-5 space-y-5">
+  <div id="dashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
 
     <!-- כותרת וכפתורי פעולה -->
     <header class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2">
           <h1 class="text-xl md:text-2xl font-bold text-stone-900">ניהול מוזמנים — אורית & אהרון</h1>
-          <span id="syncBadge" class="text-xs px-3 py-1 rounded-full font-medium bg-amber-100 text-amber-800">בודק חיבור...</span>
+          <span id="syncBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800">בודק חיבור...</span>
         </div>
-        <p class="text-sm text-stone-500 mt-1">17.03.2027 • אולם נסיה • מסונכרן מול Google Sheets</p>
+        <p class="text-xs text-stone-500 mt-1">17.03.2027 • אולם נסיה • מסונכרן מול Google Sheets</p>
       </div>
 
-      <div class="grid grid-cols-2 md:flex items-center gap-2.5">
-        <button id="refreshBtn" class="px-4 py-3 md:py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition text-center">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">
           🔄 רענן מהגיליון
         </button>
-        <button id="exportExcelBtn" class="px-4 py-3 md:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition text-center">
-          📊 הורד אקסל
+        <button id="exportExcelBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+          📊 הורד אקסל מעודכן
         </button>
       </div>
     </header>
 
     <!-- מדדי סיכום -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
         <p class="text-xs text-stone-500">סה"כ ברשימה</p>
         <p id="statTotal" class="text-2xl font-bold text-stone-900 mt-1">0</p>
       </div>
       <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm">
         <p class="text-xs text-emerald-800 font-medium">אישרו הגעה (כן)</p>
-        <div class="flex items-baseline gap-1.5 mt-1">
+        <div class="flex items-baseline gap-2 mt-1">
           <p id="statYesGuests" class="text-2xl font-bold text-emerald-700">0</p>
           <span id="statYesRows" class="text-xs text-emerald-600">(0 הזמנות)</span>
         </div>
@@ -81,37 +76,34 @@
     </section>
 
     <!-- הגדרות קישור ונוסח הודעת ווצאפ -->
-    <details class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm">
-      <summary class="text-base font-bold text-stone-800 cursor-pointer list-none flex items-center justify-between">
-        <span>הגדרות קישור והודעת WhatsApp</span>
-        <span class="text-sm text-amber-700">פתיחה / סגירה</span>
-      </summary>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+    <section class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-stone-800">הגדרות קישור והודעת WhatsApp</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-semibold text-stone-600 mb-1.5">כתובת האתר להזמנה (<code>index.html</code>)</label>
-          <input type="url" id="baseUrlInput" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base text-left focus:outline-none focus:border-amber-600" />
+          <label class="block text-xs font-semibold text-stone-600 mb-1">כתובת האתר להזמנה (<code>index.html</code>)</label>
+          <input type="url" id="baseUrlInput" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs text-left focus:outline-none focus:border-amber-600" />
         </div>
         <div>
-          <label class="block text-sm font-semibold text-stone-600 mb-1.5">נוסח ההודעה (<code>{name}</code>, <code>{link}</code>, <code>{gallery}</code>)</label>
-          <textarea id="waTemplateInput" rows="4" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base focus:outline-none focus:border-amber-600"></textarea>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">נוסח ההודעה (<code>{name}</code> ו-<code>{link}</code>)</label>
+          <textarea id="waTemplateInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-amber-600"></textarea>
         </div>
       </div>
-    </details>
+    </section>
 
     <!-- הוספת אורח וסינון -->
     <section class="bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
-      <form id="addGuestForm" class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-        <input type="text" id="newGuestName" placeholder="שם מלא" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base" />
-        <input type="tel" id="newGuestPhone" placeholder="טלפון (050...)" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base text-right" />
-        <input type="text" id="newGuestGroup" placeholder="קבוצה (חברים / משפחה)" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base" />
-        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
+      <form id="addGuestForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <input type="text" id="newGuestName" placeholder="שם מלא" required class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+        <input type="tel" id="newGuestPhone" placeholder="טלפון (050...)" required class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs text-right" />
+        <input type="text" id="newGuestGroup" placeholder="קבוצה (חברים / משפחה)" class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+        <button type="submit" class="py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
           + הוסף לגיליון
         </button>
       </form>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-3 border-t border-stone-100">
-        <input type="text" id="searchInput" placeholder="חיפוש לפי שם או טלפון..." class="md:col-span-2 w-full px-4 py-3 rounded-xl border border-stone-300 text-base" />
-        <select id="statusFilter" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-base bg-white">
+      <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-stone-100">
+        <input type="text" id="searchInput" placeholder="חיפוש לפי שם או טלפון..." class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 text-xs" />
+        <select id="statusFilter" class="px-3.5 py-2 rounded-xl border border-stone-300 text-xs bg-white">
           <option value="ALL">כל המוזמנים</option>
           <option value="כן">אישרו (כן)</option>
           <option value="לא">לא מגיעים (לא)</option>
@@ -120,14 +112,8 @@
         </select>
       </div>
 
-      <!-- תצוגת כרטיסים גדולים וקריאים לטלפון -->
-      <div id="guestsMobileList" class="md:hidden space-y-3.5">
-        <div class="py-8 text-center text-sm text-stone-400">טוען נתונים מ-Google Sheets...</div>
-      </div>
-
-      <!-- תצוגת טבלה למחשב -->
-      <div class="hidden md:block overflow-x-auto rounded-2xl border border-stone-200">
-        <table class="w-full text-right text-sm">
+      <div class="overflow-x-auto rounded-2xl border border-stone-200">
+        <table class="w-full text-right text-xs">
           <thead class="bg-stone-100 text-stone-600 font-semibold border-b border-stone-200">
             <tr>
               <th class="py-3 px-4">שם מלא</th>
@@ -177,14 +163,16 @@
       : window.location.href.split("?")[0].replace(/admin\.html$/i, "");
 
     const baseUrlInput = document.getElementById("baseUrlInput");
-    const savedUrl = localStorage.getItem("wedding_base_url") || "";
-    baseUrlInput.value = (savedUrl && !savedUrl.startsWith("file:") && !savedUrl.includes("YOUR_USERNAME"))
-      ? savedUrl
-      : detectedUrl;
-    localStorage.setItem("wedding_base_url", baseUrlInput.value);
+    baseUrlInput.value = localStorage.getItem("wedding_base_url") || detectedUrl;
+    baseUrlInput.addEventListener("input", () => {
+      localStorage.setItem("wedding_base_url", baseUrlInput.value.trim());
+      renderDashboard();
+    });
 
-    document.getElementById("waTemplateInput").value =
-      "היי {name}! \uD83D\uDC8D אורית ואהרון מתחתנים ב-17.03.2027 באולם נסיה ונשמח מאוד לראותכם!\n\nלצפייה בהזמנה ואישור הגעה:\n{link}\n\nלהעלאת תמונות וסרטונים מהאירוע לגלריה המשותפת:\n{gallery}";
+    const waTemplateInput = document.getElementById("waTemplateInput");
+    waTemplateInput.value =
+      "היי {name}! 💍 אורית ואהרון מתחתנים ב-17.03.2027 באולם נסיה ונשמח מאוד לראותכם! לצפייה בהזמנה ואישור הגעה בקליק: {link}";
+    waTemplateInput.addEventListener("input", renderDashboard);
 
     function normalizePhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
@@ -196,7 +184,6 @@
     }
 
     function formatDisplayPhone(norm) {
-      if (!norm) return "ללא טלפון";
       if (norm.startsWith("972") && norm.length === 12) {
         return "0" + norm.slice(3, 5) + "-" + norm.slice(5);
       }
@@ -209,54 +196,30 @@
 
       badge.textContent = "⏳ טוען...";
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=all&t=${Date.now()}`, { credentials: "omit" });
+        const res = await fetch(`${SCRIPT_URL}?action=all`);
         const data = await res.json();
         if (data.ok) {
           allGuests = data.guests || [];
-          badge.textContent = "🟢 מחובר";
-          badge.className = "text-xs px-3 py-1 rounded-full font-medium bg-emerald-100 text-emerald-800";
+          badge.textContent = "🟢 מחובר לגיליון";
+          badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
           renderDashboard();
         }
       } catch (err) {
         console.error(err);
         badge.textContent = "🔴 שגיאת חיבור";
-        badge.className = "text-xs px-3 py-1 rounded-full font-medium bg-rose-100 text-rose-800";
+        badge.className = "text-xs px-2.5 py-0.5 rounded-full font-medium bg-rose-100 text-rose-800";
       }
     }
 
     async function postToSheet(payload) {
       if (!isSheetConnected) return;
-      const badge = document.getElementById("syncBadge");
-      badge.textContent = "⏳ שומר...";
-      badge.className = "text-xs px-3 py-1 rounded-full font-medium bg-amber-100 text-amber-800";
-
       try {
-        try {
-          const res = await fetch(SCRIPT_URL, {
-            method: "POST",
-            credentials: "omit",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || "Save failed");
-        } catch (corsErr) {
-          await fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            credentials: "omit",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-        }
-        badge.textContent = "🟢 נשמר";
-        badge.className = "text-xs px-3 py-1 rounded-full font-medium bg-emerald-100 text-emerald-800";
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
       } catch (err) {
         console.error("Save error:", err);
-        badge.textContent = "🔴 שגיאה";
-        badge.className = "text-xs px-3 py-1 rounded-full font-medium bg-rose-100 text-rose-800";
-        alert("שגיאה בעדכון הגיליון: " + err.message);
       }
     }
 
@@ -296,75 +259,13 @@
       });
 
       const tbody = document.getElementById("guestsTableBody");
-      const mobileList = document.getElementById("guestsMobileList");
-
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-400">לא נמצאו מוזמנים תואמים.</td></tr>`;
-        mobileList.innerHTML = `<div class="py-8 text-center text-sm text-stone-400">לא נמצאו מוזמנים תואמים.</div>`;
         return;
       }
 
       const cleanBase = baseUrlInput.value.trim().replace(/index\.html$/i, "");
-      const normalizedBase = cleanBase.endsWith("/") ? cleanBase : cleanBase + "/";
-      const galleryLink = `${normalizedBase}gallery.html`;
-      const msgTemplate = document.getElementById("waTemplateInput").value;
-
-      mobileList.innerHTML = filtered.map((g) => {
-        const status = g.status || "ממתין";
-        let badgeClass = "bg-amber-100 text-amber-800 border-amber-200";
-        if (status === "כן") badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200 font-bold";
-        if (status === "לא") badgeClass = "bg-rose-100 text-rose-800 border-rose-200 font-bold";
-
-        const hasPhone = Boolean(g.phone);
-        const inviteLink = `${normalizedBase}?id=${encodeURIComponent(g.phone || g.id)}`;
-        const personalizedMsg = msgTemplate
-          .replace(/\{name\}/g, g.name)
-          .replace(/\{link\}/g, inviteLink)
-          .replace(/\{gallery\}/g, galleryLink);
-        const waUrl = hasPhone ? `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}` : "#";
-
-        return `
-          <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-bold text-base text-stone-900">${g.name}</p>
-                <p class="text-sm text-stone-500 mt-0.5">
-                  <span dir="ltr">${hasPhone ? formatDisplayPhone(g.phone) : "ללא טלפון"}</span> • ${g.group || "כללי"}
-                </p>
-              </div>
-              <button data-del-id="${g.id}" class="del-btn text-stone-400 hover:text-rose-600 p-1.5 text-base" title="מחק">✕</button>
-            </div>
-
-            ${(g.blessing || (g.dietary && g.dietary !== "-" && g.dietary !== "רגיל")) ? `
-              <p class="text-sm text-stone-700 bg-white p-2.5 rounded-xl border border-stone-100">
-                ${g.dietary && g.dietary !== "-" && g.dietary !== "רגיל" ? `<span class="text-amber-700 font-semibold">[${g.dietary}]</span> ` : ""}
-                ${g.blessing || ""}
-              </p>
-            ` : ""}
-
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <div class="flex items-center gap-2">
-                <select data-id="${g.id}" class="status-select px-3 py-2.5 rounded-xl text-sm border cursor-pointer ${badgeClass}">
-                  <option value="ממתין" ${status === "ממתין" ? "selected" : ""}>ממתין</option>
-                  <option value="כן" ${status === "כן" ? "selected" : ""}>כן</option>
-                  <option value="לא" ${status === "לא" ? "selected" : ""}>לא</option>
-                </select>
-                <span class="text-sm font-bold text-stone-700 bg-white px-3 py-2.5 rounded-xl border border-stone-200">
-                  ${status === "כן" ? (g.guestsCount || 1) : 0} אורחים
-                </span>
-              </div>
-
-              ${hasPhone ? `
-                <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-                  g.whatsappSent ? "bg-stone-200 text-stone-700" : "bg-[#25D366] text-white shadow-sm"
-                }">
-                  ${g.whatsappSent ? "✓ נשלח" : "שלח ווצאפ"}
-                </a>
-              ` : `<span class="text-xs text-stone-400 px-2">אין נייד</span>`}
-            </div>
-          </div>
-        `;
-      }).join("");
+      const msgTemplate = waTemplateInput.value;
 
       tbody.innerHTML = filtered.map((g) => {
         const status = g.status || "ממתין";
@@ -372,21 +273,17 @@
         if (status === "כן") badgeClass = "bg-emerald-100 text-emerald-800 font-bold";
         if (status === "לא") badgeClass = "bg-rose-100 text-rose-800 font-bold";
 
-        const hasPhone = Boolean(g.phone);
-        const inviteLink = `${normalizedBase}?id=${encodeURIComponent(g.phone || g.id)}`;
-        const personalizedMsg = msgTemplate
-          .replace(/\{name\}/g, g.name)
-          .replace(/\{link\}/g, inviteLink)
-          .replace(/\{gallery\}/g, galleryLink);
-        const waUrl = hasPhone ? `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}` : "#";
+        const inviteLink = `${cleanBase}?id=${encodeURIComponent(g.phone)}`;
+        const personalizedMsg = msgTemplate.replace("{name}", g.name).replace("{link}", inviteLink);
+        const waUrl = `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}`;
 
         return `
           <tr class="hover:bg-stone-50/80 transition">
             <td class="py-3 px-4 font-semibold text-stone-900">${g.name}</td>
-            <td class="py-3 px-3 text-stone-600" dir="ltr">${hasPhone ? formatDisplayPhone(g.phone) : "ללא טלפון"}</td>
+            <td class="py-3 px-3 text-stone-600" dir="ltr">${formatDisplayPhone(g.phone)}</td>
             <td class="py-3 px-3 text-stone-500">${g.group || "-"}</td>
             <td class="py-3 px-3">
-              <select data-id="${g.id}" class="status-select px-2.5 py-1.5 rounded-lg text-xs border border-transparent cursor-pointer ${badgeClass}">
+              <select data-id="${g.id}" class="status-select px-2.5 py-1 rounded-lg text-xs border border-transparent cursor-pointer ${badgeClass}">
                 <option value="ממתין" ${status === "ממתין" ? "selected" : ""}>ממתין</option>
                 <option value="כן" ${status === "כן" ? "selected" : ""}>כן</option>
                 <option value="לא" ${status === "לא" ? "selected" : ""}>לא</option>
@@ -399,13 +296,11 @@
             </td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-2">
-                ${hasPhone ? `
-                  <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                    g.whatsappSent ? "bg-stone-200 text-stone-700 hover:bg-stone-300" : "bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm"
-                  }">
-                    ${g.whatsappSent ? "✓ נשלח שוב" : "שלח בווצאפ"}
-                  </a>
-                ` : `<span class="px-2.5 py-1 rounded-xl text-xs bg-stone-100 text-stone-400">אין נייד</span>`}
+                <a href="${waUrl}" target="_blank" rel="noopener" data-wa-id="${g.id}" class="wa-send-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  g.whatsappSent ? "bg-stone-200 text-stone-700 hover:bg-stone-300" : "bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-sm"
+                }">
+                  ${g.whatsappSent ? "✓ נשלח שוב" : "שלח בווצאפ"}
+                </a>
                 <button data-del-id="${g.id}" class="del-btn text-stone-400 hover:text-rose-600 px-1.5 py-1" title="מחק מהגיליון">✕</button>
               </div>
             </td>
@@ -419,7 +314,7 @@
           const guest = allGuests.find((x) => x.id === id);
           if (guest) guest.whatsappSent = true;
           renderDashboard();
-          postToSheet({ id, name: guest?.name, phone: guest?.phone, whatsappSent: true });
+          postToSheet({ id, whatsappSent: true });
         });
       });
 
@@ -436,8 +331,6 @@
           renderDashboard();
           postToSheet({
             id,
-            name: guest?.name,
-            phone: guest?.phone,
             status: newStatus,
             guestsCount: count,
             updatedAt: new Date().toLocaleString("he-IL")
@@ -449,10 +342,9 @@
         btn.addEventListener("click", async () => {
           if (!confirm("למחוק איש קשר זה מהגיליון?")) return;
           const id = btn.dataset.delId;
-          const guest = allGuests.find((x) => x.id === id);
           allGuests = allGuests.filter((x) => x.id !== id);
           renderDashboard();
-          await postToSheet({ action: "delete", id, name: guest?.name, phone: guest?.phone });
+          await postToSheet({ action: "delete", id });
         });
       });
     }
@@ -460,11 +352,6 @@
     document.getElementById("refreshBtn").addEventListener("click", fetchGuestsFromSheet);
     document.getElementById("searchInput").addEventListener("input", renderDashboard);
     document.getElementById("statusFilter").addEventListener("change", renderDashboard);
-    document.getElementById("waTemplateInput").addEventListener("input", renderDashboard);
-    document.getElementById("baseUrlInput").addEventListener("input", () => {
-      localStorage.setItem("wedding_base_url", baseUrlInput.value.trim());
-      renderDashboard();
-    });
 
     document.getElementById("addGuestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -486,7 +373,7 @@
     document.getElementById("exportExcelBtn").addEventListener("click", () => {
       const exportRows = allGuests.map((g) => ({
         "שם מלא": g.name,
-        "טלפון": g.phone ? formatDisplayPhone(g.phone) : "",
+        "טלפון": formatDisplayPhone(g.phone),
         "קבוצה": g.group || "כללי",
         "אישור הגעה": g.status || "ממתין",
         "כמות מגיעים": g.status === "כן" ? (g.guestsCount || 1) : 0,
