@@ -384,6 +384,7 @@
 
       const finalCount = selectedStatus === "כן" ? guestCount : 0;
       const blessingVal = document.getElementById("inputBlessing").value.trim();
+      const updatedAtVal = new Date().toLocaleString("he-IL");
       const payload = {
         id: guestId,
         name: guestName,
@@ -392,7 +393,7 @@
         guestsCount: finalCount,
         dietary: selectedStatus === "כן" ? selectedDiet : "-",
         blessing: blessingVal,
-        updatedAt: new Date().toLocaleString("he-IL")
+        updatedAt: updatedAtVal
       };
 
       try {
@@ -405,7 +406,6 @@
             body: JSON.stringify(payload)
           });
 
-          // וידוא שקריאת השורה מהגיליון מחזירה את התשובה והברכה שנטענו
           for (let i = 0; i < 4; i++) {
             await new Promise((r) => setTimeout(r, 800));
             const checkRes = await fetch(`${SCRIPT_URL}?action=guest&id=${encodeURIComponent(guestId)}&t=${Date.now()}`, {
