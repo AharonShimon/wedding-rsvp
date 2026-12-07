@@ -51,6 +51,59 @@
     }
     .choice-card { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
     .choice-card:active { transform: scale(0.98); }
+
+    /* אנימציות אקולייזר ותווים מוזיקליים לפופ-אפ השירים */
+    .eq-bar {
+      width: 3px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: #9A743E;
+      opacity: 0.45;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .eq-active .eq-bar {
+      opacity: 1;
+      animation: eqBounce 0.85s ease-in-out infinite;
+    }
+    .eq-active .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-active .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-active .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    @keyframes floatNoteUp {
+      0% {
+        transform: translateY(10px) scale(0.85) rotate(-8deg);
+        opacity: 0;
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-78px) scale(1.15) rotate(12deg);
+        opacity: 0;
+      }
+    }
+
+    .floating-note {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      font-size: 1.5rem;
+      color: #9A743E;
+      animation: floatNoteUp 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-14 selection:bg-amber-200">
@@ -192,6 +245,10 @@
         <h4 id="confirmTitle" class="font-serif-he text-2xl font-bold text-[#262320]">תודה רבה!</h4>
         <p id="confirmSummary" class="text-sm text-[#5C534A] leading-relaxed"></p>
         <div id="confirmBlessingBox" class="hidden bg-[#FAF7F2] border border-[#EAE1D5] rounded-2xl p-3 text-sm text-[#3A342E]"></div>
+        <div id="confirmMusicBox" class="hidden bg-[#F8F3EB] border border-[#E5D7C3] rounded-2xl p-3 text-xs text-[#6E5632] space-y-1">
+          <div id="confirmMusicText" class="font-semibold"></div>
+          <button type="button" id="reopenMusicBtn" class="text-[11px] underline text-[#9A743E] font-medium">עדכן בחירת שיר / סגנון</button>
+        </div>
         <button type="button" id="editRsvpBtn" class="mt-2 inline-block text-xs font-semibold text-[#9A743E] underline underline-offset-4">
           רוצים לעדכן את התשובה? לחצו כאן
         </button>
@@ -202,6 +259,72 @@
       אורית & אהרון • 17.03.2027 • אולם נסיה
     </footer>
   </main>
+
+  <!-- פופ-אפ בחירת סגנון מוזיקה ושיר מבוקש (לאחר אישור הגעה) -->
+  <div id="musicModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+    <div class="modal-pop w-full max-w-md rounded-3xl bg-[#FAF7F2] border border-[#E2D5C3] shadow-2xl p-6 text-right relative">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎶</span>
+          <h4 class="font-serif-he text-xl font-bold text-[#262320]">מה יקפיץ אתכם לרחבה?</h4>
+        </div>
+        <!-- אקולייזר מוזיקלי חי שמתעורר כשבוחרים סגנון או מקלידים שיר -->
+        <div id="musicEq" class="flex items-end gap-1 h-5 px-2 py-0.5 rounded-full bg-[#EFE6D8]" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </div>
+
+      <p class="text-xs text-[#6E655D] leading-relaxed mb-4">
+        הגעה אושרה! אם בא לכם לעזור לנו לבנות את הפלייליסט, אפשר לבחור סגנון ו/או לכתוב שיר — לגמרי אופציונלי.
+      </p>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="musicGenreSelect" class="block text-xs font-semibold text-[#5C534A] mb-1.5">
+            סגנון מוזיקה (אופציונלי)
+          </label>
+          <select id="musicGenreSelect" class="w-full px-4 py-3 rounded-2xl bg-white border border-[#DFD5C7] text-sm text-[#262320] focus:outline-none focus:border-[#B8925A]">
+            <option value="">בחר סגנון... (לא חובה)</option>
+            <option value="אלקטרוני / האוס">אלקטרוני / האוס</option>
+            <option value="היפ-הופ ו-R&B">היפ-הופ ו-R&B</option>
+            <option value="דאנסהול / סוקה / אפרוביטס">דאנסהול / סוקה / אפרוביטס</option>
+            <option value="מיינסטרים / פופ">מיינסטרים / פופ</option>
+            <option value="מזרחי / ים תיכוני / גרוב ישראלי">מזרחי / ים תיכוני / גרוב ישראלי</option>
+            <option value="רוק / קלאסיקות">רוק / קלאסיקות</option>
+            <option value="אחר">אחר</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="songRequestInput" class="block text-xs font-semibold text-[#5C534A] mb-1.5">
+            שיר מבוקש לרחבה (אופציונלי)
+          </label>
+          <input
+            type="text"
+            id="songRequestInput"
+            placeholder="למשל: שם השיר או האמן..."
+            class="w-full px-4 py-3 rounded-2xl bg-white border border-[#DFD5C7] text-sm text-[#262320] focus:outline-none focus:border-[#B8925A]"
+          />
+        </div>
+      </div>
+
+      <div id="musicToast" class="hidden mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">
+        הבקשה נשמרה לפלייליסט! 🎵
+      </div>
+
+      <div class="mt-5 flex items-center gap-2.5">
+        <button type="button" id="saveMusicBtn" class="flex-1 py-3 px-4 rounded-2xl gold-gradient text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+          שמור ושלח 🎶
+        </button>
+        <button type="button" id="skipMusicBtn" class="py-3 px-4 rounded-2xl bg-white border border-[#DFD5C7] text-[#5C534A] font-semibold text-sm hover:bg-[#F4EFE8] transition active:scale-[0.98]">
+          דלג על זה
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLBVoRQpMdXnYSbm6R8jorq8ZPHWTlZ5ny3H4TjPBtA6cKrHmaUB1D6GpCl4tUVIcZkQ/exec";
@@ -258,12 +381,144 @@
     let selectedStatus = "";
     let guestCount = 1;
     let selectedDiet = "רגיל";
+    let selectedMusicGenre = "";
+    let selectedSongRequest = "";
 
     const btnYes = document.getElementById("btnYes");
     const btnNo = document.getElementById("btnNo");
     const attendingDetails = document.getElementById("attendingDetails");
     const blessingWrapper = document.getElementById("blessingWrapper");
     const submitBtn = document.getElementById("submitBtn");
+
+    const musicModal = document.getElementById("musicModal");
+    const musicGenreSelect = document.getElementById("musicGenreSelect");
+    const songRequestInput = document.getElementById("songRequestInput");
+    const musicEq = document.getElementById("musicEq");
+    const saveMusicBtn = document.getElementById("saveMusicBtn");
+    const skipMusicBtn = document.getElementById("skipMusicBtn");
+
+    function updateEqualizerState() {
+      const hasInput = Boolean(musicGenreSelect.value.trim() || songRequestInput.value.trim());
+      musicEq.classList.toggle("eq-active", hasInput);
+    }
+
+    musicGenreSelect.addEventListener("change", updateEqualizerState);
+    songRequestInput.addEventListener("input", updateEqualizerState);
+
+    function spawnFloatingNotes(anchorEl) {
+      const notes = ["♪", "♫", "♩"];
+      const rect = anchorEl ? anchorEl.getBoundingClientRect() : {
+        left: window.innerWidth / 2,
+        top: window.innerHeight / 2,
+        width: 40
+      };
+
+      notes.forEach((symbol, idx) => {
+        const el = document.createElement("span");
+        el.className = "floating-note";
+        el.textContent = symbol;
+        const offsetX = (idx - 1) * 34 + (Math.random() * 16 - 8);
+        el.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+        el.style.top = `${rect.top}px`;
+        el.style.animationDelay = `${idx * 0.12}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      });
+    }
+
+    function openMusicModal() {
+      musicGenreSelect.value = selectedMusicGenre || "";
+      songRequestInput.value = selectedSongRequest || "";
+      document.getElementById("musicToast").classList.add("hidden");
+      updateEqualizerState();
+      musicModal.classList.remove("hidden");
+    }
+
+    function closeMusicModal() {
+      musicModal.classList.add("hidden");
+    }
+
+    function renderMusicSummary() {
+      const box = document.getElementById("confirmMusicBox");
+      const textEl = document.getElementById("confirmMusicText");
+      if (selectedStatus !== "כן") {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      if (selectedMusicGenre || selectedSongRequest) {
+        const parts = [];
+        if (selectedMusicGenre) parts.push(`סגנון: ${selectedMusicGenre}`);
+        if (selectedSongRequest) parts.push(`שיר: ${selectedSongRequest}`);
+        textEl.textContent = `🎶 הבחירה שלכם לרחבה: ${parts.join(" • ")}`;
+      } else {
+        textEl.textContent = "🎶 אפשר תמיד להוסיף סגנון או שיר לרחבה";
+      }
+    }
+
+    async function saveMusicPreference(genreVal, songVal) {
+      selectedMusicGenre = genreVal;
+      selectedSongRequest = songVal;
+      renderMusicSummary();
+
+      if (!isSheetConnected || !guestId) return;
+
+      const payload = {
+        action: "music",
+        id: guestId,
+        name: guestName,
+        phone: guestId,
+        status: selectedStatus || "כן",
+        guestsCount: selectedStatus === "כן" ? guestCount : 0,
+        dietary: selectedStatus === "כן" ? selectedDiet : "-",
+        blessing: document.getElementById("inputBlessing").value.trim(),
+        musicGenre: selectedMusicGenre,
+        songRequest: selectedSongRequest,
+        updatedAt: new Date().toLocaleString("he-IL")
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          credentials: "omit",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Failed to save music preference:", err);
+      }
+    }
+
+    saveMusicBtn.addEventListener("click", async () => {
+      const genreVal = musicGenreSelect.value.trim();
+      const songVal = songRequestInput.value.trim();
+      saveMusicBtn.disabled = true;
+      saveMusicBtn.textContent = "שומר...";
+
+      spawnFloatingNotes(saveMusicBtn);
+      await saveMusicPreference(genreVal, songVal);
+
+      document.getElementById("musicToast").classList.remove("hidden");
+      saveMusicBtn.disabled = false;
+      saveMusicBtn.textContent = "שמור ושלח 🎶";
+
+      setTimeout(() => {
+        closeMusicModal();
+      }, 650);
+    });
+
+    skipMusicBtn.addEventListener("click", () => {
+      closeMusicModal();
+    });
+
+    musicModal.addEventListener("click", (e) => {
+      if (e.target === musicModal) {
+        closeMusicModal();
+      }
+    });
+
+    document.getElementById("reopenMusicBtn").addEventListener("click", openMusicModal);
 
     function setHeaderForForm(name) {
       document.getElementById("rsvpHeader").classList.remove("hidden");
@@ -342,6 +597,9 @@
           if (existing.name) {
             guestName = existing.name;
           }
+          if (existing.musicGenre) selectedMusicGenre = existing.musicGenre;
+          if (existing.songRequest) selectedSongRequest = existing.songRequest;
+
           if (existing.status === "כן" || existing.status === "לא") {
             selectStatus(existing.status);
             if (existing.guestsCount) {
@@ -391,6 +649,8 @@
         document.getElementById("confirmSummary").textContent =
           "נרשם שלא תוכלו להגיע הפעם. תודה רבה על העדכון ונתראה בשמחות!";
       }
+
+      renderMusicSummary();
     }
 
     document.getElementById("editRsvpBtn").addEventListener("click", () => {
@@ -428,6 +688,8 @@
         guestsCount: finalCount,
         dietary: selectedStatus === "כן" ? selectedDiet : "-",
         blessing: blessingVal,
+        musicGenre: selectedMusicGenre,
+        songRequest: selectedSongRequest,
         updatedAt: updatedAtVal
       };
 
@@ -460,9 +722,16 @@
           confetti({ particleCount: 75, spread: 65, origin: { y: 0.7 } });
         }
         showConfirmation(selectedStatus, finalCount, blessingVal);
+
+        if (selectedStatus === "כן") {
+          openMusicModal();
+        }
       } catch (err) {
         console.error(err);
         showConfirmation(selectedStatus, finalCount, blessingVal);
+        if (selectedStatus === "כן") {
+          openMusicModal();
+        }
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "שליחת אישור הגעה";

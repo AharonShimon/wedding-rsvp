@@ -161,7 +161,7 @@
         <input
           type="text"
           id="searchInput"
-          placeholder="חיפוש לפי שם, טלפון או ברכה..."
+          placeholder="חיפוש לפי שם, טלפון, שיר או ברכה..."
           class="sm:col-span-6 px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-amber-600"
         />
         <select id="groupFilter" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none focus:border-amber-600">
@@ -199,11 +199,12 @@
               <th class="py-3 px-3">אישור הגעה</th>
               <th class="py-3 px-3 text-center">מגיעים</th>
               <th class="py-3 px-3">תזונה / ברכה</th>
+              <th class="py-3 px-3">מוזיקה / שיר</th>
               <th class="py-3 px-4 text-center">פעולות</th>
             </tr>
           </thead>
           <tbody id="guestsTableBody" class="divide-y divide-stone-100">
-            <tr><td colspan="7" class="py-8 text-center text-stone-400">טוען נתונים מ-Google Sheets...</td></tr>
+            <tr><td colspan="8" class="py-8 text-center text-stone-400">טוען נתונים מ-Google Sheets...</td></tr>
           </tbody>
         </table>
       </div>
@@ -482,7 +483,9 @@
           const matchName = (g.name || "").toLowerCase().includes(search);
           const matchPhone = (g.phone || "").includes(search) || formatDisplayPhone(g.phone || "").includes(search);
           const matchBlessing = (g.blessing || "").toLowerCase().includes(search);
-          return matchName || matchPhone || matchBlessing;
+          const matchGenre = (g.musicGenre || "").toLowerCase().includes(search);
+          const matchSong = (g.songRequest || "").toLowerCase().includes(search);
+          return matchName || matchPhone || matchBlessing || matchGenre || matchSong;
         }
         return true;
       });
@@ -496,7 +499,7 @@
       const mobileList = document.getElementById("guestsMobileList");
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-400">לא נמצאו מוזמנים תואמים.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-stone-400">לא נמצאו מוזמנים תואמים.</td></tr>`;
         mobileList.innerHTML = `<div class="py-8 text-center text-xs text-stone-400">לא נמצאו מוזמנים תואמים.</div>`;
         return;
       }
@@ -517,6 +520,10 @@
         const personalizedMsg = msgTemplate.replace("{name}", g.name).replace("{link}", inviteLink);
         const waUrl = hasPhone ? `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}` : "";
         const safeId = escapeHtml(g.id);
+
+        const genre = (g.musicGenre || "").trim();
+        const song = (g.songRequest || "").trim();
+        const musicSummary = [genre, song].filter(Boolean).join(" • ");
 
         return `
           <tr class="hover:bg-stone-50/80 transition">
@@ -542,9 +549,15 @@
                 <button type="button" data-count-id="${safeId}" data-delta="1" class="count-btn w-5 h-5 rounded-md hover:bg-stone-200 text-stone-700 font-bold leading-none">+</button>
               </div>
             </td>
-            <td class="py-3 px-3 text-stone-500 max-w-[200px] truncate" title="${escapeHtml(g.blessing || "")}">
+            <td class="py-3 px-3 text-stone-500 max-w-[190px] truncate" title="${escapeHtml(g.blessing || "")}">
               ${g.dietary && g.dietary !== "-" && g.dietary !== "רגיל" ? `<span class="text-amber-700 font-medium">[${escapeHtml(g.dietary)}]</span> ` : ""}
               ${escapeHtml(g.blessing || "-")}
+            </td>
+            <td class="py-3 px-3 text-stone-600 max-w-[190px] truncate" title="${escapeHtml(musicSummary)}">
+              ${musicSummary
+                ? `${genre ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-semibold px-2 py-0.5 rounded-full ml-1">${escapeHtml(genre)}</span>` : ""}${song ? `<span>🎵 ${escapeHtml(song)}</span>` : ""}`
+                : `<span class="text-stone-300">-</span>`
+              }
             </td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-1.5">
@@ -577,6 +590,12 @@
         const waUrl = hasPhone ? `https://wa.me/${g.phone}?text=${encodeURIComponent(personalizedMsg)}` : "";
         const safeId = escapeHtml(g.id);
 
+        const genre = (g.musicGenre || "").trim();
+        const song = (g.songRequest || "").trim();
+        const hasExtraInfo = Boolean(
+          g.blessing || (g.dietary && g.dietary !== "-" && g.dietary !== "רגיל") || genre || song
+        );
+
         return `
           <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
@@ -594,10 +613,18 @@
               <button type="button" data-del-id="${safeId}" class="del-btn text-stone-400 hover:text-rose-600 p-1 text-xs" title="מחק">✕</button>
             </div>
 
-            ${(g.blessing || (g.dietary && g.dietary !== "-" && g.dietary !== "רגיל")) ? `
-              <div class="bg-white rounded-xl px-3 py-2 border border-stone-200/80 text-xs text-stone-600 leading-relaxed">
-                ${g.dietary && g.dietary !== "-" && g.dietary !== "רגיל" ? `<span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full ml-1">${escapeHtml(g.dietary)}</span>` : ""}
-                ${g.blessing ? `<span>${escapeHtml(g.blessing)}</span>` : ""}
+            ${hasExtraInfo ? `
+              <div class="bg-white rounded-xl px-3 py-2 border border-stone-200/80 text-xs text-stone-600 leading-relaxed space-y-1">
+                <div>
+                  ${g.dietary && g.dietary !== "-" && g.dietary !== "רגיל" ? `<span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full ml-1">${escapeHtml(g.dietary)}</span>` : ""}
+                  ${g.blessing ? `<span>${escapeHtml(g.blessing)}</span>` : ""}
+                </div>
+                ${(genre || song) ? `
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-purple-900">
+                    ${genre ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">🎶 ${escapeHtml(genre)}</span>` : ""}
+                    ${song ? `<span>🎵 ${escapeHtml(song)}</span>` : ""}
+                  </div>
+                ` : ""}
               </div>
             ` : ""}
 
@@ -759,6 +786,8 @@
         guestsCount: 0,
         dietary: "-",
         blessing: "",
+        musicGenre: "",
+        songRequest: "",
         whatsappSent: false,
         updatedAt: new Date().toLocaleString("he-IL")
       };
@@ -778,6 +807,8 @@
         "אישור הגעה": g.status || "ממתין",
         "כמות מגיעים": g.status === "כן" ? (g.guestsCount || 1) : 0,
         "העדפת תזונה": g.dietary || "-",
+        "סגנון מוזיקה": g.musicGenre || "",
+        "שיר מבוקש": g.songRequest || "",
         "נשלחה הודעת ווצאפ": g.whatsappSent ? "כן" : "לא",
         "ברכה / הערות": g.blessing || "",
         "עדכון אחרון": g.updatedAt || ""
